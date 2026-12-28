@@ -8,6 +8,7 @@
     "build": "npm run build -w web",
     "start": "npm run start -w web",
     "lint": "npm run lint -w web",
-    "typecheck": "npm run typecheck -w web"
+    "typecheck": "npm run typecheck -w web",
+    "test": "node --test \"scripts/*.test.mjs\""
   }
 }

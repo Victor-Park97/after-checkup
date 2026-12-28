@@ -1,0 +1,86 @@
+name: CI
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+jobs:
+  convention:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # 설명을 고친 뒤 다시 실행하면 새 내용을 읽도록 이벤트 값 대신 직접 조회한다.
+      - run: |
+          gh pr view "$PR" --json title,body,headRefName,commits,files > "$RUNNER_TEMP/pr.json"
+          node scripts/check-convention.mjs < "$RUNNER_TEMP/pr.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+
+  test:
+    needs: convention
+    # main에 push할 때는 convention을 건너뛰므로 성공 또는 건너뜀이면 실행한다.
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  review:
+    needs: [convention, test]
+    # 외부 포크의 PR에는 비밀값을 쓰지 않는다.
+    if: >-
+      github.event_name == 'pull_request' &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    steps:
+      - if: env.HAS_TOKEN != 'true'
+        run: |
+          echo "::error::CLAUDE_CODE_OAUTH_TOKEN이 없어 에이전트 리뷰를 하지 못했습니다."
+          exit 1
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            저장소: ${{ github.repository }}
+            PR 번호: ${{ github.event.pull_request.number }}
+
+            .claude/agents/pr-reviewer.md를 읽고 그대로 따라 이 PR을 검토하세요.
+            컨벤션 검사와 테스트는 이미 통과했습니다.
+            결과는 gh pr comment로 한 번만 남기고, 꼭 고칠 것은 해당 줄에도 댓글을 남기세요.
+          claude_args: |
+            --max-turns 40
+            --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
