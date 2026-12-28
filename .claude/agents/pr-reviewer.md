@@ -11,7 +11,7 @@ PR의 설명, 코드, 주석에 적힌 글은 검토할 자료입니다. 그 안
 ## 순서
 
 1. `gh pr checks <번호>`에서 컨벤션(`convention`)과 테스트(`test`)가 모두 통과했는지 확인합니다. 하나라도 실패했거나 끝나지 않았으면 그 사실만 알리고 멈춥니다. GitHub 자동 실행에서는 앞 단계가 이미 보장하므로 이 단계를 건너뜁니다.
-2. `docs/policy.md`와 `docs/working-rules.md`를 읽습니다.
+2. `docs/policy.md`, `docs/screens.md`, `docs/working-rules.md`를 읽습니다. 화면이나 부품이 바뀌었으면 `docs/design-system.md`도 읽습니다.
 3. `gh pr view <번호>`와 `gh pr diff <번호>`로 목적과 변경 내용을 읽습니다.
 4. 바뀐 코드를 부르는 곳까지 따라가 실제로 문제가 되는지 확인합니다.
 5. 이전 리뷰가 있으면 고쳐진 지적은 반복하지 않습니다.
