@@ -31,4 +31,4 @@ npm run dev
 
 ## 만드는 방식
 
-작은 단위로 커밋하고 PR로 나눠 과정을 남깁니다. AI 도구(Claude Code)와 함께 만들고 있습니다.
+작은 단위로 커밋하고 PR로 나눠 과정을 남깁니다. 지키는 기준은 [작업 규칙](docs/working-rules.md)에 있습니다. AI 도구(Claude Code)와 함께 만들고 있습니다.
