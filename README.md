@@ -28,6 +28,7 @@ npm run dev
 | `npm run lint` | 코드 규칙 검사 |
 | `npm run typecheck` | 타입 검사 |
 | `npm test` | 테스트 |
+| `npm run check` | 위 검사와 빌드를 한 번에 |
 | `npm run build` | 운영 빌드 |
 
 ## 만드는 방식
