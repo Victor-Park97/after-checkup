@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>검진 다음 | 기획과 기술 결정</title><meta name="description" content="건강검진 결과를 읽고 다음에 할 일을 확인하는 웹의 기획, 정책, 기술 결정 과정">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>바디로그 | 기획과 기술 결정</title><meta name="description" content="건강검진 결과를 읽고 다음에 할 일을 확인하는 웹의 기획, 정책, 기술 결정 과정">
 <style>
 :root{color-scheme:light;--ink:#17211f;--sub:#56635f;--line:#dbe3e0;--bg:#f5f8f7;--main:#0b6b5b;--ok:#17633f;--okb:#e2f4ea;--mid:#7a4b00;--midb:#fff0cf;--bad:#a32626;--badb:#fde7e5;--blue:#1d4f91;--blueb:#e5effb}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
@@ -19,7 +19,7 @@ a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #2b7
 @media(max-width:640px){.demo{grid-template-columns:1fr}h1{font-size:27px}section{padding:20px 16px}.two{grid-template-columns:1fr}}
 @media print{nav{display:none}section{break-inside:auto}}
 </style></head><body>
-<header class="w"><div class="eye">검진 다음(after-checkup) · 기획과 기술 결정</div><h1>검진 결과를 받은 뒤<br>“이제 뭘 하면 되지?”에 답하는 웹</h1>
+<header class="w"><div class="eye">바디로그(BodyLog) · 기획과 기술 결정</div><h1>검진 결과를 받은 뒤<br>“이제 뭘 하면 되지?”에 답하는 웹</h1>
 <p>가상 인물의 건강검진 결과를 쉽게 읽고, 다음에 할 일과 비용, 병원까지 확인하는 개인 프로젝트입니다. 무엇을 만들고 무엇을 뺐는지, 왜 그렇게 정했는지를 정리했습니다. AI 도구(Claude Code)와 함께 만들고 있습니다.</p>
 <p class="small"><span class="t ok">확인함</span> 자료나 실제 호출로 확인 &nbsp; <span class="t blue">결정</span> 비교해서 고른 방법 &nbsp; <span class="t bad">확인 예정</span> 아직 확인하지 못한 것 &nbsp;·&nbsp; 2026-12-28 기준 · <a href="https://github.com/Victor-Park97/after-checkup">GitHub에서 과정 보기</a></p></header>
 <nav aria-label="목차"><div class="w"><a href="#decide">핵심 결정</a><a href="#why">1 왜 만드나</a><a href="#screen">2 화면</a><a href="#policy">3 정책</a><a href="#judge">4 판정</a><a href="#login">5 로그인</a><a href="#api">6 병원 API</a><a href="#ds">7 디자인 시스템</a><a href="#perf">8 성능</a><a href="#learn">9 작업 규칙</a><a href="#ship">10 배포·일정</a></div></nav>

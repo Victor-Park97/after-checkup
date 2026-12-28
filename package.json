@@ -1,5 +1,5 @@
 {
-  "name": "after-checkup",
+  "name": "bodylog",
   "private": true,
   "workspaces": ["apps/*", "packages/*"],
   "engines": { "node": ">=24" },

@@ -94,6 +94,6 @@ PR 하나에 한 단계씩 올리고, 코드 PR은 올리기 전에 [전수 체�
 | `NEXT_PUBLIC_KAKAO_MAP_KEY` | 지도 불러오기 | 아니요. 등록한 주소로 제한 |
 | `HIRA_SERVICE_KEY` | 병원 목록 받기 명령 | 예. 운영 서버에는 넣지 않음 |
 
-- **Vercel 개인 계정:** 첫 배포 전에 저장소를 연결합니다.
+- **Vercel 개인 계정:** 첫 배포 전에 저장소를 연결합니다. 프로젝트 이름은 바디로그(BodyLog)로 하고, `bodylog.vercel.app`은 이미 쓰는 곳이 있어 `bodylog-web`처럼 비어 있는 주소를 씁니다.
 
 출처: [카카오맵 사용 방법](https://developers.kakao.com/docs/ko/kakaomap/common), [카카오 무료 쿼터](https://developers.kakao.com/docs/ko/getting-started/quota), [네이버 지도](https://guide.ncloud-docs.com/docs/maps-overview), [병원정보서비스 이용 조건](https://www.data.go.kr/data/15001698/openapi.do)

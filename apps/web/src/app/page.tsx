@@ -1,7 +1,7 @@
 export default function Home() {
   return (
     <main className="mx-auto max-w-xl px-5 py-16">
-      <h1 className="text-3xl font-bold">검진 다음</h1>
+      <h1 className="text-3xl font-bold">바디로그</h1>
       <p className="mt-4 leading-7">
         건강검진 결과를 읽고, 다음에 할 일을 확인하는 서비스를 만들고 있습니다.
       </p>
