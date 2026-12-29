@@ -9,8 +9,8 @@ export type Item = {
   unit?: string;
   stage: Stage | null;
   label: string | null;
-  /** 추이에 쓰는 수치. 혈압은 위 혈압이고, 수치 하나로 나타낼 수 없는 검사에는 없다. */
-  point?: number;
+  /** 그래프에 쓰는 수치. 혈압은 위와 아래 두 개이고, 수치로 나타낼 수 없는 검사에는 없다. */
+  points?: number[];
   sources: SourceId[];
 };
 
@@ -21,10 +21,10 @@ export function toItem(result: TestResult, subject: Subject): Item {
 }
 
 /** 문항별 답은 화면에 보내지 않으므로 우울증은 총점만 쓴다(P5-3). */
-function describe(result: TestResult): Pick<Item, "name" | "value" | "unit" | "point"> {
+function describe(result: TestResult): Pick<Item, "name" | "value" | "unit" | "points"> {
   switch (result.test) {
     case "bloodPressure":
-      return { name: "혈압", value: `${result.systolic}/${result.diastolic}`, unit: "mmHg", point: result.systolic };
+      return { name: "혈압", value: `${result.systolic}/${result.diastolic}`, unit: "mmHg", points: [result.systolic, result.diastolic] };
     case "hearing": {
       const [left, right] = [result.left, result.right].map((ear) => (result.method === "tone" ? `${ear}dB` : `6개 중 ${ear}개`));
       return { name: "청력", value: `왼쪽 ${left}, 오른쪽 ${right}` };
@@ -40,7 +40,7 @@ function describe(result: TestResult): Pick<Item, "name" | "value" | "unit" | "p
   }
   if ("finding" in result) return { name: FINDING_TESTS[result.test].name, value: result.finding };
   const { name, unit } = NUMBER_TESTS[result.test];
-  return { name, value: `${result.value}`, unit: unit || undefined, point: result.value };
+  return { name, value: `${result.value}`, unit: unit || undefined, points: [result.value] };
 }
 
 const TODO: Record<Stage, string> = {
@@ -72,6 +72,18 @@ export function todoOf({ test, stage, label }: Item): string | undefined {
   if (test === "oral" && (stage === "suspected" || stage === "borderline")) return "치과에서 확인해 보세요.";
   return TODO[stage];
 }
+
+const MEANING: Record<Stage, string> = {
+  urgent: "진료지침에서 빠른 확인을 권하는 범위예요. 병이 확정된 것은 아니에요.",
+  suspected: "고시에서 진료나 확인 검사가 필요하다고 보는 범위예요. 병이 확정된 것은 아니에요.",
+  hold: "이번 검사로는 판정하지 못했어요. 이상이 있다는 뜻은 아니에요.",
+  unknown: "결과를 읽을 수 없어 판정하지 않았어요. 이상이 있다는 뜻은 아니에요.",
+  noCriteria: "기준에 이 값에 해당하는 구간이 없어 판정하지 않았어요.",
+  borderline: "정상 범위를 조금 벗어나 관리와 재확인이 필요한 범위예요.",
+  treating: "이미 치료받고 있는 항목이에요.",
+  normal: "기준에서 정한 정상 범위예요.",
+};
+export const meaningOf = (stage: Stage | null) => (stage ? MEANING[stage] : "고시에 판정 기준이 없어 값만 보여 드려요.");
 
 /** 요약과 주소에 검사 이름을 쓰지 않고 따로 모아 보여 준다(P5-1). */
 export const PRIVATE: readonly Item["test"][] = ["depression", "psychosis", "cognition", "hepatitisB", "hepatitisC"];
@@ -110,11 +122,12 @@ export function previous(exams: ExamItems[], year: number, test: Item["test"]) {
     .at(0);
 }
 
+/** 작은 추이에 쓴다. 혈압은 위 혈압만 그린다. */
 export function pointsUntil(exams: ExamItems[], year: number, test: Item["test"]) {
   return exams
     .filter((exam) => exam.year <= year)
     .sort((a, b) => a.year - b.year)
-    .flatMap((exam) => exam.items.filter((item) => item.test === test).flatMap((item) => item.point ?? []));
+    .flatMap((exam) => exam.items.filter((item) => item.test === test).flatMap((item) => item.points?.[0] ?? []));
 }
 
 /** 같은 단계면 바로 앞의 기록보다 나빠진 것이 먼저다(P4-1). */

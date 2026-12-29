@@ -6,7 +6,7 @@ const glucose = (value: number) => toItem({ test: "glucose", value }, healthy);
 const pressure = (systolic: number, diastolic: number) => toItem({ test: "bloodPressure", systolic, diastolic }, healthy);
 
 test("혈압은 위아래를 한 값으로 쓰고 추이는 위 혈압으로 그린다", () => {
-  expect(pressure(131, 84)).toMatchObject({ name: "혈압", value: "131/84", unit: "mmHg", stage: "borderline", point: 131 });
+  expect(pressure(131, 84)).toMatchObject({ name: "혈압", value: "131/84", unit: "mmHg", stage: "borderline", points: [131, 84] });
 });
 
 test("S4-16 건너뛴 해가 있어도 순서와 상관없이 바로 앞의 기록을 찾는다", () => {

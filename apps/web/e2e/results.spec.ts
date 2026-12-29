@@ -52,3 +52,41 @@ test("S2-2 S3-18 다른 탭에서 다른 예시를 열면 이름과 결과가 �
   await expect(title(page)).toHaveText("따로 확인할 결과가 있어요");
   await expect(page.getByText("56세 남성 예시")).toBeHidden();
 });
+
+test("S5-14 S1-3 상세를 본 뒤 돌아가면 보던 연도가 남는다", async ({ page }) => {
+  await open(page, "56세 남성");
+  await page.goto("/results?year=2024");
+  await page.getByRole("link", { name: /공복혈당/ }).click();
+  await expect(title(page)).toHaveText("공복혈당");
+  expect(await page.title()).not.toContain("혈당");
+  await expect(page.getByRole("table")).toContainText("기록 없음");
+  await expectGoodLook(page);
+  await page.getByRole("link", { name: "결과로 돌아가기" }).click();
+  await expect(title(page)).toHaveText("2024년 결과예요");
+  await page.goBack();
+  await page.goBack();
+  await expect(title(page)).toHaveText("2024년 결과예요");
+});
+
+test("S5-1~S5-3 볼 수 없는 검사는 이유를 알리고 돌아갈 길을 둔다", async ({ page }) => {
+  await open(page, "66세 여성");
+  for (const name of ["nothing", "cognition"]) {
+    await page.goto(`/results/${name}`);
+    await expect(title(page)).toHaveText("없는 검사예요");
+  }
+  await page.goto("/results/lungCt");
+  await expect(title(page)).toHaveText("받지 않은 검사예요");
+  await page.goto("/results/ldl");
+  await expect(title(page)).toHaveText("2026년에는 받지 않았어요");
+  await expectGoodLook(page);
+  await page.getByRole("navigation", { name: "기록이 있는 연도" }).getByRole("link").first().click();
+  await expect(title(page)).toHaveText("LDL 콜레스테롤");
+});
+
+test("S5-8 S5-12 혈압은 위와 아래를 나눠 그리고 같은 값을 표로도 보여 준다", async ({ page }) => {
+  await open(page, "66세 여성");
+  await page.getByRole("link", { name: /혈압/ }).click();
+  await expect(page.locator("figcaption")).toHaveText("위 혈압아래 혈압");
+  await expect(page.getByRole("table")).toContainText("134/82 mmHg");
+  await expectGoodLook(page);
+});
