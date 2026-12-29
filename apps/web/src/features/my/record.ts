@@ -23,6 +23,12 @@ export function fieldOf(field: Field): { label: string; unit: string; digits?: n
   return { label: test.name, unit: test.unit, digits: test.digits };
 }
 
+/** 결과지처럼 소수 첫째 자리로 반올림한다. 아직 적는 중이거나 단위가 다르면 null이다. */
+export function bmiOf(height: string, weight: string) {
+  const bmi = Math.round((Number(weight) / (Number(height) / 100) ** 2) * 10) / 10;
+  return bmi >= 10 && bmi <= 100 ? bmi : null;
+}
+
 function numberError(field: Field, value: number) {
   if (!Number.isFinite(value) || value <= 0) return "숫자로 적어 주세요";
   const { digits } = fieldOf(field);
