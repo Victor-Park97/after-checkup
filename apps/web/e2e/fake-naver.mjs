@@ -22,6 +22,12 @@ createServer(async (request, response) => {
     return response.end(`<title>가짜 네이버</title>${links.join("")}`);
   }
   response.setHeader("content-type", "application/json");
+  if (url.pathname === "/search/v1/local") {
+    const query = url.searchParams.get("query");
+    if (query.includes("부산광역시")) return response.writeHead(500).end();
+    const items = Array.from({ length: query.includes("울릉군") ? 0 : 5 }, (_, i) => ({ title: `<b>시험</b>의원 ${i + 1}`, category: "병원,의원>내과", roadAddress: `서울특별시 강남구 시험로 ${i + 1} 3층` }));
+    return response.end(JSON.stringify({ items }));
+  }
   if (url.pathname === "/oauth2.0/token") {
     const form = new URLSearchParams(await new Response(request).text());
     const ok = form.get("client_secret") === "test-secret" && form.get("state") && form.get("code") !== "no-token";
