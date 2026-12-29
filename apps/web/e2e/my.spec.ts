@@ -121,6 +121,23 @@ test("S12-20 3년 이상 지난 결과면 오래됐다고 알린다", async ({ p
   await expect(page.getByText("오래된 결과예요")).toBeVisible();
 });
 
+test("S12-23 키와 몸무게를 적으면 체질량지수를 채우고, 키와 몸무게는 저장하지 않는다", async ({ page }) => {
+  await page.goto("/my");
+  await write(page, { [SEX]: "male", "검진 연도": `${YEAR}`, 키: "175", 몸무게: "70" });
+  const bmi = page.getByLabel("체질량지수");
+  await expect(bmi).toHaveValue("22.9");
+  await write(page, { 키: "17" });
+  await expect(bmi).toHaveValue("");
+  await write(page, { 체질량지수: "24.1", 키: "" });
+  await expect(bmi).toHaveValue("24.1");
+  await write(page, { 키: "175" });
+  await expect(bmi).toHaveValue("22.9");
+  await expectGoodLook(page);
+  await see(page);
+  await expect(title(page)).toHaveText("검사한 항목은 모두 정상 범위예요");
+  expect(JSON.parse((await saved(page))!).exams[0].values).toEqual({ bmi: 22.9 });
+});
+
 test("S12-13 저장 공간이 막혀도 결과를 보여 주고 저장되지 않는다고 알린다", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get: () => { throw new DOMException("막힘", "SecurityError"); } }));
   await page.goto("/my");

@@ -1,8 +1,8 @@
 "use client";
 
-import { Button, Card, CardList, Checkbox, Grid, InfoRow, Notice, PageHeader, Row, SelectField, Stack, TextField } from "@bodylog/ui";
+import { Button, Card, CardList, Checkbox, Grid, InfoRow, Notice, PageHeader, Row, SelectField, Stack, Text, TextField } from "@bodylog/ui";
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from "react";
-import { BLOOD_FIELDS, BODY_FIELDS, TREATING, fieldOf, koreanYear, readForm, type Errors, type Exam, type Field, type Mine } from "./record";
+import { BLOOD_FIELDS, BODY_FIELDS, TREATING, bmiOf, fieldOf, koreanYear, readForm, type Errors, type Exam, type Field, type Mine } from "./record";
 import { readMine } from "./store";
 
 type Props = {
@@ -82,7 +82,11 @@ export function ExamForm({ mine: current, editing, onStart, onSave, onCancel }: 
               </Row>
             </Fields>
             <Fields legend="몸과 혈압">
-              <Grid>{BODY_FIELDS.map(field)}</Grid>
+              <Text variant="caption">키와 몸무게를 적으면 체질량지수를 계산해요. 키와 몸무게는 저장하지 않아요.</Text>
+              <Grid>
+                <HeightAndWeight />
+                {BODY_FIELDS.map(field)}
+              </Grid>
             </Fields>
             <Fields legend="혈액검사">
               <Grid>{BLOOD_FIELDS.map(field)}</Grid>
@@ -117,6 +121,29 @@ function Fields({ legend, children }: { legend: string; children: ReactNode }) {
       <legend className="mb-3 text-section font-bold">{legend}</legend>
       <Card>{children}</Card>
     </fieldset>
+  );
+}
+
+/** name이 없어 양식에 실리지 않는다. 계산한 값만 체질량지수 칸에 넣는다(S12-23). */
+function HeightAndWeight() {
+  const [height, setHeight] = useState("");
+  const [weight, setWeight] = useState("");
+  const change = (box: HTMLInputElement, nextHeight: string, nextWeight: string) => {
+    const bmi = box.form?.elements.namedItem("bmi");
+    if (!(bmi instanceof HTMLInputElement)) return;
+    const before = bmiOf(height, weight);
+    const next = bmiOf(nextHeight, nextWeight);
+    if (next !== null) bmi.value = `${next}`;
+    // 키를 지우는 중이면 앞서 계산한 값이 남지 않게 한다. 직접 적은 값은 지우지 않는다.
+    else if (before !== null && bmi.value === `${before}`) bmi.value = "";
+    setHeight(nextHeight);
+    setWeight(nextWeight);
+  };
+  return (
+    <>
+      <TextField label="키" unit="cm" inputMode="decimal" autoComplete="off" value={height} onChange={({ target }) => change(target, target.value, weight)} />
+      <TextField label="몸무게" unit="kg" inputMode="decimal" autoComplete="off" value={weight} onChange={({ target }) => change(target, height, target.value)} />
+    </>
   );
 }
 

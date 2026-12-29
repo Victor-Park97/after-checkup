@@ -23,6 +23,14 @@ export function fieldOf(field: Field): { label: string; unit: string; digits?: n
   return { label: test.name, unit: test.unit, digits: test.digits };
 }
 
+const toNumber = (text: string) => (/^\d{1,5}(\.\d+)?$/.test(text.trim()) ? Number(text) : NaN);
+
+/** 결과지처럼 소수 첫째 자리로 반올림한다. 아직 적는 중이거나 단위가 다르면 null이다. */
+export function bmiOf(height: string, weight: string) {
+  const bmi = Math.round((toNumber(weight) / (toNumber(height) / 100) ** 2) * 10) / 10;
+  return bmi >= 10 && bmi <= 100 ? bmi : null;
+}
+
 function numberError(field: Field, value: number) {
   if (!Number.isFinite(value) || value <= 0) return "숫자로 적어 주세요";
   const { digits } = fieldOf(field);
@@ -53,7 +61,7 @@ export function readForm(data: FormData): { errors: Errors } | { errors: null; s
   for (const field of FIELDS) {
     const text = String(data.get(field) ?? "").trim();
     if (!text) continue;
-    const value = /^\d{1,5}(\.\d+)?$/.test(text) ? Number(text) : NaN;
+    const value = toNumber(text);
     const error = numberError(field, value);
     if (error) errors[field] = error;
     else values[field] = value;

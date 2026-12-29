@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { koreanYear, parseMine, readForm, toExams, withExam, type Mine } from "./record";
+import { bmiOf, koreanYear, parseMine, readForm, toExams, withExam, type Mine } from "./record";
 
 const form = (values: Record<string, string>, treating: string[] = []) => {
   const data = new FormData();
@@ -96,4 +96,10 @@ test("P3-12 당뇨병을 치료 중이라고 적은 해에만 LDL을 판정하�
 test("S12-5 올해는 한국시간으로 센다", () => {
   expect(koreanYear(new Date("2026-12-31T14:59:59Z"))).toBe(2026);
   expect(koreanYear(new Date("2026-12-31T15:00:00Z"))).toBe(2027);
+});
+
+test("S12-23 키와 몸무게로 체질량지수를 계산하고, 적는 중이거나 미터로 적으면 계산하지 않는다", () => {
+  expect(bmiOf("175", "70")).toBe(22.9);
+  expect(bmiOf("160.5", "64.3")).toBe(25);
+  for (const [height, weight] of [["17", "70"], ["1.75", "70"], ["175", "7"], ["", "70"], ["175", ""], ["키", "70"], ["0", "0"], ["-175", "70"], ["0xAF", "70"], ["1e2", "70"]]) expect(bmiOf(height, weight), `${height}, ${weight}`).toBeNull();
 });
