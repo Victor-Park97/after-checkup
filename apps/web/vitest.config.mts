@@ -12,5 +12,5 @@ export default defineConfig({
       "server-only": require.resolve("next/dist/compiled/server-only/empty"),
     },
   },
-  test: { include: ["src/**/*.test.ts"], maxWorkers: 2 },
+  test: { include: ["src/**/*.test.{ts,tsx}"], maxWorkers: 2 },
 });
