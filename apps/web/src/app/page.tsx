@@ -1,4 +1,4 @@
-import { ButtonLink, CardList, Columns, Grid, InfoRow, PageHeader, Stack } from "@bodylog/ui";
+import { ButtonLink, CardList, Columns, Grid, InfoRow, PageHeader, Stack, Text } from "@bodylog/ui";
 import Link from "next/link";
 import { ResultFigure } from "@/components/results";
 import { Shell } from "@/components/shell";
@@ -39,7 +39,12 @@ export default function Home() {
             </div>
           </div>
         }
-        right={<ResultFigure sex="female" items={SAMPLE} />}
+        right={
+          <div className="text-center">
+            <ResultFigure sex="female" items={SAMPLE} />
+            <Text variant="caption">가상으로 만든 결과예요</Text>
+          </div>
+        }
       />
       <Stack>
         <Grid columns={3}>
