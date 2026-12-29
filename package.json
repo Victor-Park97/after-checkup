@@ -7,9 +7,11 @@
     "dev": "npm run dev -w web",
     "build": "npm run build -w web",
     "start": "npm run start -w web",
-    "lint": "npm run lint -w web",
-    "typecheck": "npm run typecheck -w web",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build",
-    "test": "node --test \"scripts/*.test.mjs\" && npm run test -w web"
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run build:storybook",
+    "test": "node --test \"scripts/*.test.mjs\" && npm run test --workspaces",
+    "storybook": "npm run storybook -w @bodylog/ui",
+    "build:storybook": "npm run build-storybook -w @bodylog/ui"
   }
 }
