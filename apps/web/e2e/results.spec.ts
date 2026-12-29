@@ -117,3 +117,15 @@ test("S5-11 S5-13 뜻, 할 일, 변화, 기준 순서이고 소견은 그래프 
   await expect(page.locator("figure")).toHaveCount(0);
   await expect(page.getByRole("rowheader")).toHaveText([/2026/, /2024/, /2022/, /2020/]);
 });
+
+test("P4-2 병원 찾기는 진료가 필요한 단계에만 권한다", async ({ page }) => {
+  await open(page, "56세 남성");
+  const find = page.locator("main:visible").getByRole("link", { name: "병원 찾기" });
+  await page.goto("/results/triglyceride");
+  await expect(title(page)).toHaveText("중성지방");
+  await expect(find).toBeVisible();
+  await page.goto("/results/ldl");
+  await expect(title(page)).toHaveText("LDL 콜레스테롤");
+  await expect(page.getByText("다음에 할 일")).toBeVisible();
+  await expect(find).toHaveCount(0);
+});

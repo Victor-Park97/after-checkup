@@ -87,7 +87,7 @@ async function Detail({ params, searchParams }: Props) {
             {todo && (
               <Section title="다음에 할 일">
                 <Text>{todo}</Text>
-                {item.test !== "oral" && ["urgent", "suspected", "borderline"].includes(item.stage ?? "") && (
+                {item.test !== "oral" && ["urgent", "suspected"].includes(item.stage ?? "") && (
                   <ButtonLink as={Link} href="/hospitals" icon="pin">
                     병원 찾기
                   </ButtonLink>
