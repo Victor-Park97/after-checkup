@@ -45,8 +45,10 @@ test("S2-2 S3-18 다른 탭에서 다른 예시를 열면 이름과 결과가 �
   await other.goto("/");
   await context.clearCookies({ name: "session" });
   await open(other, "28세 여성");
-  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-  await expect(page.getByText("28세 여성 예시")).toBeVisible();
+  await expect(async () => {
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(page.getByText("28세 여성 예시")).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await expect(title(page)).toHaveText("따로 확인할 결과가 있어요");
   await expect(page.getByText("56세 남성 예시")).toBeHidden();
 });
