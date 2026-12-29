@@ -16,4 +16,10 @@ export const placeQuery = ({ department, region, district }: Place) => new URLSe
 export const areaOf = ({ region, district }: Place) => [region, district].filter(Boolean).join(" ");
 
 /** 네이버에는 지역과 진료과만 보낸다(P7-2). */
-export const mapUrl = (place: Place) => `https://map.naver.com/p/search/${encodeURIComponent(`${areaOf(place)} ${place.department}`.trim())}`;
+export const queryOf = (place: Place) => `${areaOf(place)} ${place.department}`.trim();
+
+const search = (words: string) => `https://map.naver.com/p/search/${encodeURIComponent(words)}`;
+export const mapUrl = (place: Place) => search(queryOf(place));
+
+/** 같은 이름의 병원이 많아 건물 번호까지 함께 찾는다. 층과 건물 이름은 검색을 방해해 뺀다. */
+export const hospitalUrl = ({ name, address }: { name: string; address: string }) => search(`${name} ${address.match(/^.*?\d+(-\d+)?(?=\s|$)/)?.[0] ?? address}`);

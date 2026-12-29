@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { REGIONS } from "@/data/regions";
-import { DEPARTMENTS, mapUrl, placeQuery, readPlace } from "./map-search";
+import { DEPARTMENTS, hospitalUrl, mapUrl, placeQuery, readPlace } from "./map-search";
 
 const read = (values: Record<string, string>) => readPlace(new URLSearchParams(values));
 
@@ -19,4 +19,11 @@ test("S1-2 모르는 값과 그 시·도에 없는 시·군·구는 무시한다
   expect(read({ region: "부산광역시", district: "강남구" })).toEqual({ department: "", region: "부산광역시", district: "" });
   expect(read({ region: "constructor", district: "name" }).region).toBe("");
   expect(`${placeQuery(read({ region: "부산광역시" }))}`).toBe(`${new URLSearchParams({ region: "부산광역시" })}`);
+});
+test("S7-8 병원은 이름과 건물 번호까지의 주소로 찾는다", () => {
+  const words = (address: string) => decodeURIComponent(hospitalUrl({ name: "가의원", address })).split("/search/")[1];
+  expect(words("서울특별시 강남구 도곡로 431 2층, 3층")).toBe("가의원 서울특별시 강남구 도곡로 431");
+  expect(words("서울특별시 강남구 테헤란로4길 5 4층")).toBe("가의원 서울특별시 강남구 테헤란로4길 5");
+  expect(words("세종특별자치시 도움3로 105-7 메디케어")).toBe("가의원 세종특별자치시 도움3로 105-7");
+  expect(words("경상북도 울릉군")).toBe("가의원 경상북도 울릉군");
 });

@@ -16,6 +16,7 @@ export const All: Story = {
       <CardList>
         <InfoRow icon="calendar" title="다음 검진">2028년</InfoRow>
         <InfoRow icon="lock" title="따로 모아 둔 결과" href="#">다른 사람이 보지 않을 때 열어 보세요</InfoRow>
+        <InfoRow icon="hospital" title="다른 사이트로 가는 줄" href="#" external>새 창으로 열려요</InfoRow>
       </CardList>
     </Stack>
   ),
