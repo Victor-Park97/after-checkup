@@ -65,10 +65,11 @@ export function MyPage() {
     );
   return (
     <Page screen={screen}>
-      <noscript>
-        <Notice>이 화면은 JavaScript가 필요해요</Notice>
-      </noscript>
       <Skeleton shape="card" count={3} />
+      {/* JavaScript를 받지 못하면 이 화면에 머문다. 곧 열릴 때는 보이지 않게 늦게 나타난다(S12-16). */}
+      <div className="animate-late">
+        <Notice>화면이 계속 열리지 않으면 새로고침해 주세요. 이 화면은 JavaScript가 필요해요</Notice>
+      </div>
     </Page>
   );
 }

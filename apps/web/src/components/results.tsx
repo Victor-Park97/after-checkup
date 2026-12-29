@@ -69,6 +69,7 @@ export function changeText(exams: ExamItems[], year: number, { test, stage }: It
   return `${before.year}년 ${STATUS[before.item.stage].label} → ${STATUS[stage].label}`;
 }
 
+/** 당뇨병을 치료 중이면 LDL을 판정하지 않는다(P3-12). */
 const OTHER_GOAL = "기준이 다를 수 있어요. 다니는 병원에 확인하세요";
 
 export function ResultRows({ exams, year, items, todo }: { exams: ExamItems[]; year: number; items: Item[]; todo: boolean }) {
@@ -80,7 +81,7 @@ export function ResultRows({ exams, year, items, todo }: { exams: ExamItems[]; y
           name={item.name}
           value={item.value}
           unit={item.unit}
-          detail={item.stage ? (item.label ?? undefined) : OTHER_GOAL}
+          detail={item.test === "ldl" && !item.stage ? OTHER_GOAL : (item.label ?? undefined)}
           status={item.stage ?? undefined}
           change={changeText(exams, year, item)}
           todo={todo && item.stage ? TODO[item.stage] : undefined}
