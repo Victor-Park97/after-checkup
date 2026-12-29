@@ -1,8 +1,19 @@
-export const REGIONS = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"];
+import { REGIONS } from "@/data/regions";
+
 export const DEPARTMENTS = ["내과", "가정의학과", "산부인과", "안과", "이비인후과", "정신건강의학과", "치과"];
 
-/** 정해 둔 목록에 없는 값은 무시한다(S1-2). */
-export const known = (list: string[], value: string | null) => (value && list.includes(value) ? value : "");
+export type Place = { department: string; region: string; district: string };
+
+/** 정해 둔 목록에 없는 값은 무시한다(S1-2). 시·군·구는 고른 시·도에 있는 것만 받는다. */
+export function readPlace(query: Pick<URLSearchParams, "get">): Place {
+  const known = (list: readonly string[], value: string | null) => (value && list.includes(value) ? value : "");
+  const region = known(Object.keys(REGIONS), query.get("region"));
+  return { department: known(DEPARTMENTS, query.get("dept")), region, district: known(REGIONS[region] ?? [], query.get("district")) };
+}
+
+export const placeQuery = ({ department, region, district }: Place) => new URLSearchParams(Object.entries({ dept: department, region, district }).filter(([, value]) => value));
+
+export const areaOf = ({ region, district }: Place) => [region, district].filter(Boolean).join(" ");
 
 /** 네이버에는 지역과 진료과만 보낸다(P7-2). */
-export const mapUrl = (region: string, department: string) => `https://map.naver.com/p/search/${encodeURIComponent([region, department].filter(Boolean).join(" "))}`;
+export const mapUrl = (place: Place) => `https://map.naver.com/p/search/${encodeURIComponent(`${areaOf(place)} ${place.department}`.trim())}`;

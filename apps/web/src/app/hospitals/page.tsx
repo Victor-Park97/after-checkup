@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "병원 찾기 | 바디로그" };
 export default function HospitalsPage() {
   return (
     <Shell current="/hospitals" tint footer="병원 정보는 네이버 지도에서 제공해요">
-      <PageHeader title="어떤 진료를 찾으세요?" description="진료과를 고르면 네이버 지도에서 가까운 병원을 보여 드려요." />
+      <PageHeader title="어떤 진료를 찾으세요?" description="진료과를 고르면 네이버 지도에서 병원을 찾아 드려요." />
       <Suspense fallback={<Skeleton shape="card" />}>
         <HospitalSearch />
       </Suspense>
