@@ -10,21 +10,11 @@ import {
   type Disease,
   type FindingTestId,
   type NumberCriteria,
-  type NumberTestId,
   type Sex,
   type SourceId,
   type Stage,
+  type TestResult,
 } from "@/data/criteria";
-
-export type TestResult =
-  | { test: NumberTestId; value: number }
-  | { test: FindingTestId; finding: string }
-  | { test: "bloodPressure"; systolic: number; diastolic: number }
-  | { test: "hearing"; method: "tone" | "whisper"; left: number; right: number }
-  | { test: "lungFunction"; ratio: number; fev1: number; fvc: number }
-  | { test: "depression"; total: number; item9: number }
-  | { test: "psychosis"; frequency: number; distress: number }
-  | { test: "vision"; left: number; right: number };
 
 export type Subject = { sex: Sex; treating: readonly Disease[] };
 
