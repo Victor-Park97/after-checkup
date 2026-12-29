@@ -1,0 +1,42 @@
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@import "./tokens.css";
+@source "./";
+
+/* 휴대폰을 가로로 돌리면 고정한 영역이 본문을 가린다(S10-8). */
+@custom-variant tall (@media (min-height: 30rem));
+
+@layer base {
+  body {
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* 화면을 옮길 때 읽어 주려고 코드로 초점을 옮기는 제목이라 테두리를 그리지 않는다. */
+  h1:focus {
+    outline: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0s !important;
+      animation: none !important;
+    }
+  }
+}

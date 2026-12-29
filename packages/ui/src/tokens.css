@@ -1,0 +1,92 @@
+/* Tailwind 기본값을 지워, 여기 없는 색·크기·간격은 클래스를 써도 만들어지지 않게 한다. */
+@theme static {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-text: #14171f;
+  --color-text-sub: #5c6473;
+  --color-surface: #ffffff;
+  --color-background: #f1f3f7;
+  --color-border: #e6e9ef;
+  --color-border-input: #858d9c;
+  --color-primary: #2b4df0;
+  --color-primary-hover: #1f3ac4;
+  --color-primary-soft: #e4eaff;
+  --color-on-primary: #ffffff;
+  --color-focus: #2b4df0;
+
+  --color-figure-line: #7f8fc9;
+  --color-figure-shade: #cfd9fb;
+
+  --color-good: #0b7a4b;
+  --color-good-soft: #dcf5e8;
+  --color-caution: #945600;
+  --color-caution-soft: #ffeecb;
+  --color-danger: #c62828;
+  --color-danger-soft: #ffe6e3;
+  --color-info: #6a3fd0;
+  --color-info-soft: #eee7ff;
+  --color-neutral: #5c6473;
+  --color-neutral-soft: #eceff4;
+
+  --font-*: initial;
+  --font-sans: "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+
+  --text-*: initial;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.4;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.32;
+  --text-display: 3.25rem;
+  --text-display--line-height: 1.2;
+  --text-metric: 2.75rem;
+  --text-metric--line-height: 1.15;
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  --tracking-*: initial;
+  --tracking-tight: -0.025em;
+
+  --spacing: initial;
+  --spacing-0: 0;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  --spacing-touch: 2.75rem;
+  --spacing-control: 3.25rem;
+  --spacing-header: 4rem;
+
+  --radius-*: initial;
+  --radius-small: 0.75rem;
+  --radius-control: 1rem;
+  --radius-card: 1.5rem;
+  --radius-full: 999px;
+
+  --shadow-*: initial;
+  --shadow-float: 0 0.5rem 2rem rgb(20 23 31 / 0.14);
+
+  --container-*: initial;
+  --container-menu: 22rem;
+  --container-chart: 26rem;
+  --container-figure: 28rem;
+  --container-read: 42.5rem;
+  --container-page: 70rem;
+
+  --breakpoint-*: initial;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+
+  --default-transition-duration: 150ms;
+}
