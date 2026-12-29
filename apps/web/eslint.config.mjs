@@ -10,7 +10,8 @@ const keepAway = (files, folders, message) => ({
       "error",
       {
         patterns: [
-          { group: folders.flatMap((folder) => [`@/${folder}`, `@/${folder}/**`, `**/${folder}`, `**/${folder}/**`]), message },
+          // `next/server`처럼 이름이 같은 외부 경로는 막지 않는다.
+          { regex: `^(@|\\.{1,2})/(.*/)?(${folders.join("|")})(/|$)`, message },
         ],
       },
     ],
