@@ -101,5 +101,5 @@ test("S12-5 올해는 한국시간으로 센다", () => {
 test("S12-23 키와 몸무게로 체질량지수를 계산하고, 적는 중이거나 미터로 적으면 계산하지 않는다", () => {
   expect(bmiOf("175", "70")).toBe(22.9);
   expect(bmiOf("160.5", "64.3")).toBe(25);
-  for (const [height, weight] of [["17", "70"], ["1.75", "70"], ["175", "7"], ["", "70"], ["175", ""], ["키", "70"], ["0", "0"]]) expect(bmiOf(height, weight), `${height}, ${weight}`).toBeNull();
+  for (const [height, weight] of [["17", "70"], ["1.75", "70"], ["175", "7"], ["", "70"], ["175", ""], ["키", "70"], ["0", "0"], ["-175", "70"], ["0xAF", "70"], ["1e2", "70"]]) expect(bmiOf(height, weight), `${height}, ${weight}`).toBeNull();
 });
