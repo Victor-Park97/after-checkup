@@ -1,4 +1,5 @@
 import { CardList, ResultRow, STATUS, TallyBar } from "@bodylog/ui";
+import Link from "next/link";
 import type { Stage } from "@/data/criteria";
 import { organOf, pointsUntil, previous, todoOf, urgency, type ExamItems, type Item } from "@/judgement/items";
 import { BodyFigure, type BodyMark } from "./body-figure";
@@ -83,7 +84,7 @@ export function changeText(exams: ExamItems[], year: number, { test, stage }: It
 /** 당뇨병을 치료 중이면 LDL을 판정하지 않는다(P3-12). */
 const OTHER_GOAL = "기준이 다를 수 있어요. 다니는 병원에 확인하세요";
 
-export function ResultRows({ exams, year, items, todo }: { exams: ExamItems[]; year: number; items: Item[]; todo: boolean }) {
+export function ResultRows({ exams, year, items, todo, hrefOf }: { exams: ExamItems[]; year: number; items: Item[]; todo: boolean; hrefOf?: (item: Item) => string }) {
   return (
     <CardList>
       {items.map((item) => (
@@ -97,6 +98,8 @@ export function ResultRows({ exams, year, items, todo }: { exams: ExamItems[]; y
           change={changeText(exams, year, item)}
           todo={todo ? todoOf(item) : undefined}
           trend={pointsUntil(exams, year, item.test)}
+          href={hrefOf?.(item)}
+          as={Link}
         />
       ))}
     </CardList>

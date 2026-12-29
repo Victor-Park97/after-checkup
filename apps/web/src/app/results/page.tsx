@@ -37,6 +37,8 @@ async function Results({ searchParams }: Pick<PageProps<"/results">, "searchPara
   const plain = items.filter(({ stage }) => !stage);
   const concern = apart.some(({ stage }) => stage !== "normal" && stage !== "treating");
 
+  const detail = (test: string, from = year) => `/results/${test}?year=${from}`;
+
   return (
     <Shell current="/results" wide tint virtual account={<Account label={person.label} session={session} />}>
       {missing && <Notice tone="info">{`${/^\d{4}$/.test(asked ?? "") ? `${asked}년` : "고른 연도의"} 기록이 없어 최신 결과를 보여 드려요`}</Notice>}
@@ -69,7 +71,7 @@ async function Results({ searchParams }: Pick<PageProps<"/results">, "searchPara
           <>
             {see.length > 0 && (
               <Section title="먼저 볼 항목">
-                <ResultRows exams={exams} year={year} items={see} todo={latest} />
+                <ResultRows exams={exams} year={year} items={see} todo={latest} hrefOf={({ test }) => detail(test)} />
               </Section>
             )}
             {(support || apart.length > 0 || next) && (
@@ -91,11 +93,11 @@ async function Results({ searchParams }: Pick<PageProps<"/results">, "searchPara
             )}
             <Stack>
               <Disclosure key={year} summary={`정상 ${normal.length}개 보기`} open={!see.length}>
-                <ValueList items={[...normal.map((item) => ({ name: item.name, value: valueText(item) })), ...plain.map((item) => ({ name: `${item.name} (판정 없음)`, value: valueText(item) }))]} />
+                <ValueList as={Link} items={[...normal.map((item) => ({ name: item.name, value: valueText(item), href: detail(item.test) })), ...plain.map((item) => ({ name: `${item.name} (판정 없음)`, value: valueText(item), href: detail(item.test) }))]} />
               </Disclosure>
               {notTaken.length > 0 && (
                 <Disclosure summary={`이번에 받지 않은 검사 ${notTaken.length}개`}>
-                  <ValueList items={notTaken.map(({ year: taken, item }) => ({ name: item.name, value: `${taken}년 ${item.stage ? STATUS[item.stage].label : valueText(item)}` }))} />
+                  <ValueList as={Link} items={notTaken.map(({ year: taken, item }) => ({ name: item.name, value: `${taken}년 ${item.stage ? STATUS[item.stage].label : valueText(item)}`, href: detail(item.test, taken) }))} />
                 </Disclosure>
               )}
             </Stack>

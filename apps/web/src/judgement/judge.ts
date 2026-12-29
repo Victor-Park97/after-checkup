@@ -10,6 +10,7 @@ import {
   type Disease,
   type FindingTestId,
   type NumberCriteria,
+  type NumberTestId,
   type Sex,
   type SourceId,
   type Stage,
@@ -44,6 +45,14 @@ export function judge(result: TestResult, subject: Subject): Judgement {
     return { ...judgement, stage: "treating", label: null };
   }
   return judgement;
+}
+
+/** 수치가 놓인 구간. 판정과 어긋나 보일 수 있는 급한 수치와 치료 중인 항목에는 쓰지 않는다. */
+export function bandsOf(test: NumberTestId, value: number, sex: Sex): { bands: Band[]; current: number } | null {
+  const { bands } = NUMBER_TESTS[test] as NumberCriteria;
+  const list = Array.isArray(bands) ? bands : bands[sex];
+  const current = list.findIndex((band) => contains(band, value));
+  return current < 0 ? null : { bands: list, current };
 }
 
 /** 109 안내가 필요한지(P5-2). 점수를 읽을 수 없을 때도 한쪽이라도 기준에 닿으면 안내한다. */

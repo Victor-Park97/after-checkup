@@ -18,11 +18,11 @@ const COST: Partial<Record<Item["test"], Disease>> = {
 };
 const DIABETES_FROM = NUMBER_TESTS.glucose.bands.find(({ stage }) => stage === "suspected")?.min ?? Infinity;
 
-function isCovered({ test, stage, point }: Item, treating: readonly Disease[]) {
+function isCovered({ test, stage, points }: Item, treating: readonly Disease[]) {
   const disease = COST[test];
   if (!disease || treating.includes(disease) || (stage !== "suspected" && stage !== "urgent")) return false;
   // 혈당이 너무 낮아 빠른 진료를 권하는 것은 당뇨병 의심이 아니다.
-  return test !== "glucose" || (point ?? 0) >= DIABETES_FROM;
+  return test !== "glucose" || (points?.[0] ?? 0) >= DIABETES_FROM;
 }
 
 export type Support = { status: "open" | "closed"; until: string; items: Item[] };
@@ -34,8 +34,10 @@ export function supportOf(exam: Exam, items: Item[], today: string): Support | n
   return { status: today <= `${exam.year + 1}-03-31` ? "open" : "closed", until: `${exam.year + 1}년 3월 31일`, items: covered };
 }
 
+export const examsOf = ({ sex, exams }: Person): ExamItems[] => exams.map(({ year, treating, results }) => ({ year, items: results.map((result) => toItem(result, { sex, treating })) }));
+
 export function exampleResults(person: Person, asked: string | undefined, today: string) {
-  const exams: ExamItems[] = person.exams.map(({ year, treating, results }) => ({ year, items: results.map((result) => toItem(result, { sex: person.sex, treating })) }));
+  const exams = examsOf(person);
   const years = exams.map(({ year }) => year);
   const lastYear = Math.max(...years);
   const year = years.find((known) => `${known}` === asked) ?? lastYear;
