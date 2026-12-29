@@ -9,8 +9,9 @@
     "start": "npm run start -w web",
     "lint": "npm run lint --workspaces",
     "typecheck": "npm run typecheck --workspaces",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run build:storybook",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e && npm run build:storybook",
     "test": "node --test \"scripts/*.test.mjs\" && npm run test --workspaces",
+    "test:e2e": "npm run test:e2e -w web",
     "storybook": "npm run storybook -w @bodylog/ui",
     "build:storybook": "npm run build-storybook -w @bodylog/ui"
   }
