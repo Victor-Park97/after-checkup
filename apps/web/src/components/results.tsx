@@ -1,16 +1,19 @@
 import { CardList, ResultRow, STATUS, TallyBar } from "@bodylog/ui";
 import type { Stage } from "@/data/criteria";
-import { TODO, organOf, pointsUntil, previous, urgency, type ExamItems, type Item } from "@/judgement/items";
+import { organOf, pointsUntil, previous, todoOf, urgency, type ExamItems, type Item } from "@/judgement/items";
 import { BodyFigure, type BodyMark } from "./body-figure";
 
 const count = (items: Item[], ...stages: Stage[]) => items.filter(({ stage }) => stage && stages.includes(stage)).length;
 
-/** 한 줄 요약(S4-2~S4-8). 판정한 항목이 없으면 null이다. */
-export function headline(items: Item[]): string | null {
+const isConcern = ({ stage }: Item) => !!stage && stage !== "normal" && stage !== "treating";
+
+/** 한 줄 요약(S4-2~S4-8). `apart`는 따로 보는 결과다. 판정한 항목이 없으면 null이다. */
+export function headline(items: Item[], apart: Item[] = []): string | null {
   const urgent = count(items, "urgent");
   if (urgent) return `빨리 진료받아 볼 항목이 ${urgent}개 있어요`;
   const suspected = count(items, "suspected");
   if (suspected) return `진료가 필요한 항목이 ${suspected}개 있어요`;
+  if (count(apart, "urgent", "suspected") || (apart.some(isConcern) && !items.some(isConcern))) return "따로 확인할 결과가 있어요";
   const again = count(items, "hold", "unknown", "noCriteria");
   if (again) return `다시 확인할 항목이 ${again}개 있어요`;
   const borderline = count(items, "borderline");
@@ -37,17 +40,25 @@ const PLACE: Record<string, { x: number; y: number }> = {
   심장: { x: 157, y: 102 },
   췌장: { x: 154, y: 142 },
   간: { x: 140, y: 128 },
+  폐: { x: 138, y: 98 },
+  위: { x: 160, y: 132 },
+  대장: { x: 150, y: 174 },
+  입: { x: 150, y: 52 },
+  귀: { x: 131, y: 43 },
   콩팥: { x: 138, y: 152 },
 };
+
+export const valueText = ({ value, unit }: Item) => [value, unit].filter(Boolean).join(" ");
 
 /** 한 부위에 여러 검사가 있으면 가장 급한 단계의 색을 쓴다(S4-11). */
 export function toMarks(items: Item[]): BodyMark[] {
   const marks = new Map<string, BodyMark>();
-  for (const { test, name, value, unit, stage } of [...items].sort((a, b) => urgency(a.stage) - urgency(b.stage))) {
+  for (const item of [...items].sort((a, b) => urgency(a.stage) - urgency(b.stage))) {
+    const { test, name, stage } = item;
     const organ = organOf(test);
     if (!organ || !stage) continue;
     const mark = marks.get(organ) ?? { name: organ, status: stage, ...PLACE[organ], tests: [] };
-    if (stage !== "normal") mark.tests?.push({ name, value: `${value} ${unit ?? ""}`.trim(), status: stage });
+    if (stage !== "normal") mark.tests?.push({ name, value: valueText(item), status: stage });
     marks.set(organ, mark);
   }
   return [...marks.values()];
@@ -81,10 +92,10 @@ export function ResultRows({ exams, year, items, todo }: { exams: ExamItems[]; y
           name={item.name}
           value={item.value}
           unit={item.unit}
-          detail={item.test === "ldl" && !item.stage ? OTHER_GOAL : (item.label ?? undefined)}
+          detail={item.test === "ldl" && !item.stage ? OTHER_GOAL : item.label === item.value ? undefined : (item.label ?? undefined)}
           status={item.stage ?? undefined}
           change={changeText(exams, year, item)}
-          todo={todo && item.stage ? TODO[item.stage] : undefined}
+          todo={todo ? todoOf(item) : undefined}
           trend={pointsUntil(exams, year, item.test)}
         />
       ))}

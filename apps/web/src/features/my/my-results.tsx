@@ -2,7 +2,7 @@
 
 import { Button, Columns, Disclosure, Notice, PageHeader, Row, Section, SegmentedButtons, Stack, Text, TextLink, ValueList } from "@bodylog/ui";
 import { useState } from "react";
-import { ResultFigure, ResultRows, StageTally, headline } from "@/components/results";
+import { ResultFigure, ResultRows, StageTally, headline, valueText } from "@/components/results";
 import { SOURCES } from "@/data/criteria";
 import { byUrgency } from "@/judgement/items";
 import { koreanYear, toExams, type Mine } from "./record";
@@ -65,7 +65,7 @@ export function MyResults({ mine, kept, first, onEdit, onAdd, onClear }: Props) 
             )}
             {normal.length > 0 && (
               <Disclosure key={year} summary={`정상 ${normal.length}개 보기`} open={!see.length}>
-                <ValueList items={normal.map(({ name, value, unit }) => ({ name, value: `${value} ${unit ?? ""}`.trim() }))} />
+                <ValueList items={normal.map((item) => ({ name: item.name, value: valueText(item) }))} />
               </Disclosure>
             )}
             <Section title="내 결과 관리">

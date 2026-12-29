@@ -1,4 +1,4 @@
-import { NUMBER_TESTS, STAGES, type NumberTestId, type SourceId, type Stage, type TestResult } from "@/data/criteria";
+import { FINDING_TESTS, NUMBER_TESTS, STAGES, type SourceId, type Stage, type TestResult } from "@/data/criteria";
 import { judge, type Subject } from "./judge";
 
 /** 판정까지 끝난 검사 하나. 어디에서 온 결과인지는 담지 않는다. */
@@ -9,26 +9,41 @@ export type Item = {
   unit?: string;
   stage: Stage | null;
   label: string | null;
-  /** 추이에 쓰는 수치. 혈압은 위 혈압이다. */
-  point: number;
+  /** 추이에 쓰는 수치. 혈압은 위 혈압이고, 수치 하나로 나타낼 수 없는 검사에는 없다. */
+  point?: number;
   sources: SourceId[];
 };
 
 export type ExamItems = { year: number; items: Item[] };
 
-export type MeasuredResult = Extract<TestResult, { test: NumberTestId | "bloodPressure" }>;
-
-export function toItem(result: MeasuredResult, subject: Subject): Item {
-  const judgement = judge(result, subject);
-  if (result.test === "bloodPressure") {
-    const { systolic, diastolic } = result;
-    return { ...judgement, test: result.test, name: "혈압", value: `${systolic}/${diastolic}`, unit: "mmHg", point: systolic };
-  }
-  const { name, unit } = NUMBER_TESTS[result.test];
-  return { ...judgement, test: result.test, name, value: `${result.value}`, unit, point: result.value };
+export function toItem(result: TestResult, subject: Subject): Item {
+  return { test: result.test, ...describe(result), ...judge(result, subject) };
 }
 
-export const TODO: Record<Stage, string> = {
+/** 문항별 답은 화면에 보내지 않으므로 우울증은 총점만 쓴다(P5-3). */
+function describe(result: TestResult): Pick<Item, "name" | "value" | "unit" | "point"> {
+  switch (result.test) {
+    case "bloodPressure":
+      return { name: "혈압", value: `${result.systolic}/${result.diastolic}`, unit: "mmHg", point: result.systolic };
+    case "hearing": {
+      const [left, right] = [result.left, result.right].map((ear) => (result.method === "tone" ? `${ear}dB` : `6개 중 ${ear}개`));
+      return { name: "청력", value: `왼쪽 ${left}, 오른쪽 ${right}` };
+    }
+    case "vision":
+      return { name: "시력", value: `왼쪽 ${result.left}, 오른쪽 ${result.right}` };
+    case "lungFunction":
+      return { name: "폐기능", value: `FEV1/FVC ${result.ratio}%, FEV1 ${result.fev1}%, FVC ${result.fvc}%` };
+    case "depression":
+      return { name: "우울증(PHQ-9)", value: `총점 ${result.total}점` };
+    case "psychosis":
+      return { name: "조기정신증(CAPE-15)", value: `빈도 ${result.frequency}점, 고통 ${result.distress}점` };
+  }
+  if ("finding" in result) return { name: FINDING_TESTS[result.test].name, value: result.finding };
+  const { name, unit } = NUMBER_TESTS[result.test];
+  return { name, value: `${result.value}`, unit: unit || undefined, point: result.value };
+}
+
+const TODO: Record<Stage, string> = {
   urgent: "되도록 빨리 진료받아 보세요. 증상이 있으면 119에 연락하세요.",
   suspected: "진료나 확인 검사를 받아 보세요.",
   hold: "검진기관에 재검사를 문의하세요.",
@@ -39,6 +54,29 @@ export const TODO: Record<Stage, string> = {
   normal: "다음 검진 시기를 확인하세요.",
 };
 
+const CANCER: readonly Item["test"][] = ["stomach", "stoolBlood", "colonoscopy", "liver", "breast", "cervix", "lungCt"];
+/** 고시에 다음 검사나 시기가 있는 소견(P4-2, P4-3). */
+const NEXT: Record<string, string> = {
+  "잠혈 있음": "대장내시경으로 확인해 보세요.",
+  "3개월 이내 추적검사": "3개월 안에 추적검사를 받아 보세요.",
+  "경계성 결절": "6개월 뒤 추적검사를 받아 보세요.",
+  "폐암 의심": "3개월 안에 추적검사를 받아 보세요.",
+};
+
+export function todoOf({ test, stage, label }: Item): string | undefined {
+  if (!stage) return undefined;
+  if (CANCER.includes(test)) {
+    const next = NEXT[label ?? ""] ?? (stage === "borderline" ? "검진기관이 안내한 시기에 다시 확인해 보세요." : TODO[stage]);
+    return stage === "suspected" ? `${next} 암으로 확인된 것은 아니에요.` : next;
+  }
+  if (test === "oral" && (stage === "suspected" || stage === "borderline")) return "치과에서 확인해 보세요.";
+  return TODO[stage];
+}
+
+/** 요약과 주소에 검사 이름을 쓰지 않고 따로 모아 보여 준다(P5-1). */
+export const PRIVATE: readonly Item["test"][] = ["depression", "psychosis", "cognition", "hepatitisB", "hepatitisC"];
+
+/** 유방과 자궁경부는 그림에 표시하지 않는다(S4-12). */
 const ORGAN: Partial<Record<Item["test"], string>> = {
   bloodPressure: "심장",
   glucose: "췌장",
@@ -47,6 +85,16 @@ const ORGAN: Partial<Record<Item["test"], string>> = {
   ggt: "간",
   creatinine: "콩팥",
   egfr: "콩팥",
+  urineProtein: "콩팥",
+  liver: "간",
+  chestXray: "폐",
+  lungFunction: "폐",
+  lungCt: "폐",
+  stomach: "위",
+  stoolBlood: "대장",
+  colonoscopy: "대장",
+  oral: "입",
+  hearing: "귀",
 };
 export const organOf = (test: Item["test"]) => ORGAN[test];
 
@@ -66,7 +114,7 @@ export function pointsUntil(exams: ExamItems[], year: number, test: Item["test"]
   return exams
     .filter((exam) => exam.year <= year)
     .sort((a, b) => a.year - b.year)
-    .flatMap((exam) => exam.items.filter((item) => item.test === test).map((item) => item.point));
+    .flatMap((exam) => exam.items.filter((item) => item.test === test).flatMap((item) => item.point ?? []));
 }
 
 /** 같은 단계면 바로 앞의 기록보다 나빠진 것이 먼저다(P4-1). */
