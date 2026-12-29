@@ -1,12 +1,67 @@
-import { AppShell, PageHeader, Text } from "@bodylog/ui";
+import { ButtonLink, CardList, Columns, Grid, InfoRow, PageHeader, Stack } from "@bodylog/ui";
 import Link from "next/link";
-import { MENU } from "@/components/menu";
+import { BodyFigure, type BodyMark } from "@/components/body-figure";
+import { Shell } from "@/components/shell";
+
+const SAMPLE: BodyMark[] = [
+  { name: "심장", status: "normal", x: 157, y: 102 },
+  { name: "간", status: "borderline", x: 140, y: 128, tests: [{ name: "감마지티피", value: "72 U/L", status: "borderline" }] },
+  { name: "췌장", status: "suspected", x: 154, y: 142, tests: [{ name: "공복혈당", value: "131 mg/dL", status: "suspected" }] },
+];
 
 export default function Home() {
   return (
-    <AppShell as={Link} brand={{ href: "/", label: "바디로그" }} menu={MENU} footer="화면에 나오는 인물과 검진 결과는 모두 가상이에요">
-      <PageHeader title="바디로그" description="건강검진 결과를 읽고, 다음에 할 일을 확인하는 서비스를 만들고 있습니다." />
-      <Text variant="caption">준비되는 화면부터 하나씩 엽니다.</Text>
-    </AppShell>
+    <Shell wide tint>
+      <Columns
+        ratio="even"
+        left={
+          <div className="flex flex-col gap-8 lg:pt-12">
+            <PageHeader
+              hero
+              title={
+                <>
+                  건강검진 결과,
+                  <br />
+                  이제 뭘 하면 될까요?
+                </>
+              }
+              description="어려운 결과지를 읽기 쉽게 정리하고, 다음에 할 일을 알려 드려요."
+            />
+            <div className="flex flex-col gap-2 md:flex-row">
+              <ButtonLink as={Link} href="/login">
+                내 결과 보기
+              </ButtonLink>
+              <ButtonLink as={Link} href="/demo" variant="secondary">
+                예시로 둘러보기
+              </ButtonLink>
+            </div>
+          </div>
+        }
+        right={
+          <div className="mx-auto w-full max-w-figure">
+            <BodyFigure sex="female" marks={SAMPLE} />
+          </div>
+        }
+      />
+      <Stack>
+        <Grid columns={3}>
+          <CardList>
+            <InfoRow icon="results" title="결과를 쉬운 말로">
+              연도별로 무엇이 달라졌는지 함께 보여 드려요
+            </InfoRow>
+          </CardList>
+          <CardList>
+            <InfoRow icon="calendar" title="다음에 할 일">
+              항목마다 하나씩, 급한 것부터 알려 드려요
+            </InfoRow>
+          </CardList>
+          <CardList>
+            <InfoRow icon="cost" title="첫 진료비 지원">
+              받을 수 있는지와 기한을 확인해 드려요
+            </InfoRow>
+          </CardList>
+        </Grid>
+      </Stack>
+    </Shell>
   );
 }
