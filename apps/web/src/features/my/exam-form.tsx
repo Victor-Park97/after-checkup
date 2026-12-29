@@ -3,6 +3,7 @@
 import { Button, Card, CardList, Checkbox, Grid, InfoRow, Notice, PageHeader, Row, SelectField, Stack, TextField } from "@bodylog/ui";
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import { BLOOD_FIELDS, BODY_FIELDS, TREATING, fieldOf, koreanYear, readForm, type Errors, type Exam, type Field, type Mine } from "./record";
+import { readMine } from "./store";
 
 type Props = {
   /** 화면을 열 때 저장돼 있던 결과. 적는 동안 다른 탭에서 바뀌어도 적던 내용을 지키려고 다시 받지 않는다(S12-15). */
@@ -32,6 +33,7 @@ export function ExamForm({ mine: current, editing, onStart, onSave, onCancel }: 
     event.preventDefault();
     const read = readForm(new FormData(event.currentTarget));
     if (read.errors) setErrors(read.errors);
+    else if (!recorded.includes(read.exam.year) && isSavedYear(read.exam.year)) setErrors({ year: "다른 탭에서 이미 적은 연도예요. 다른 연도를 골라 주세요" });
     else onSave(read.sex, read.exam);
   };
 
@@ -116,6 +118,11 @@ function Fields({ legend, children }: { legend: string; children: ReactNode }) {
       <Card>{children}</Card>
     </fieldset>
   );
+}
+
+function isSavedYear(year: number) {
+  const now = readMine();
+  return now.status === "ok" && now.mine.exams.some((exam) => exam.year === year);
 }
 
 /** 고칠 때는 이미 적은 다른 연도를 뺀다. 고르면 그 연도의 기록이 지워지기 때문이다. */

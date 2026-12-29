@@ -159,6 +159,23 @@ test("S12-15 다른 탭에서 저장하거나 지우면 맞추고, 적던 내용
   await expect(title(page)).toHaveText("내 결과를 적어 주세요");
 });
 
+test("S12-15 적는 동안 다른 탭에서 적은 연도는 덮어쓰지 않는다", async ({ page, context }) => {
+  await page.goto("/my");
+  await write(page, { [SEX]: "male", "검진 연도": `${YEAR}`, 공복혈당: "131" });
+  const other = await context.newPage();
+  await other.goto("/my");
+  await write(other, { [SEX]: "male", "검진 연도": `${YEAR}`, 공복혈당: "95" });
+  await see(other);
+  await expect(title(other)).toHaveText("검사한 항목은 모두 정상 범위예요");
+  await see(page);
+  await expect(page.getByText("다른 탭에서 이미 적은 연도예요. 다른 연도를 골라 주세요")).toBeVisible();
+  await expect(page.getByLabel("검진 연도")).toBeFocused();
+  expect(await saved(page)).toContain('"glucose":95');
+  await write(page, { "검진 연도": `${YEAR - 1}` });
+  await see(page);
+  await expect(page.getByRole("group", { name: "연도" }).getByRole("button")).toHaveText([`${YEAR - 1}`, `${YEAR}`]);
+});
+
 test("S12-16 JavaScript 파일을 받지 못하면 알린다", async ({ page }) => {
   await page.route("**/_next/static/**/*.js", (route) => route.abort());
   await page.goto("/my");
