@@ -1,5 +1,3 @@
-import "server-only";
-
 import {
   DEPRESSION,
   DIASTOLIC,
@@ -44,6 +42,10 @@ const UNKNOWN: Judged = { stage: "unknown", label: null, sources: [] };
 
 export function judge(result: TestResult, subject: Subject): Judgement {
   const { disease, ...judgement } = judgeOnly(result, subject.sex);
+  // 당뇨병이 있으면 LDL의 목표가 달라 일반 기준으로 나누지 않는다(P3-12).
+  if (result.test === "ldl" && subject.treating.includes("diabetes") && judgement.stage !== "unknown") {
+    return { stage: null, label: null, sources: [] };
+  }
   const covered =
     judgement.stage === "suspected" ||
     judgement.stage === "borderline" ||

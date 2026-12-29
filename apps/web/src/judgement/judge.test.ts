@@ -206,3 +206,11 @@ test("P3-2 판정한 결과에는 출처가 있고, 빠른 진료 권장에는 �
     if (stage === "urgent") expect(SOURCES[sources[0]].effectiveFrom).toBeNull();
   }
 });
+
+test("P3-12 당뇨병을 치료 중이면 LDL을 판정하지 않는다", () => {
+  const diabetic: Subject = { sex: "male", treating: ["diabetes"] };
+  for (const value of [90, 130, 160]) expect(judge({ test: "ldl", value }, diabetic).stage).toBeNull();
+  expect(judge({ test: "ldl", value: -1 }, diabetic).stage).toBe("unknown");
+  expect(judge({ test: "hdl", value: 70 }, diabetic).stage).toBe("normal");
+  expect(judge({ test: "ldl", value: 160 }, { sex: "male", treating: ["dyslipidemia"] }).stage).toBe("treating");
+});
