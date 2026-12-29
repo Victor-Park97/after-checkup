@@ -1,15 +1,14 @@
-import { ButtonLink, CardList, Columns, Grid, InfoRow, PageHeader, Stack } from "@bodylog/ui";
+import { ButtonLink, CardList, Columns, Grid, InfoRow, PageHeader, Stack, Text } from "@bodylog/ui";
 import Link from "next/link";
-import { BodyFigure, type BodyMark } from "@/components/body-figure";
+import { ResultFigure } from "@/components/results";
 import { Shell } from "@/components/shell";
-import { judge } from "@/judgement/judge";
+import { toItem } from "@/judgement/items";
 
-const stageOf = (test: "ggt" | "glucose", value: number) => judge({ test, value }, { sex: "female", treating: [] }).stage ?? "unknown";
-const [ggt, glucose] = [stageOf("ggt", 42), stageOf("glucose", 131)];
-const SAMPLE: BodyMark[] = [
-  { name: "심장", status: "normal", x: 157, y: 102 },
-  { name: "간", status: ggt, x: 140, y: 128, tests: [{ name: "감마지티피", value: "42 U/L", status: ggt }] },
-  { name: "췌장", status: glucose, x: 154, y: 142, tests: [{ name: "공복혈당", value: "131 mg/dL", status: glucose }] },
+const WOMAN = { sex: "female", treating: [] } as const;
+const SAMPLE = [
+  toItem({ test: "bloodPressure", systolic: 112, diastolic: 72 }, WOMAN),
+  toItem({ test: "ggt", value: 42 }, WOMAN),
+  toItem({ test: "glucose", value: 131 }, WOMAN),
 ];
 
 export default function Home() {
@@ -31,15 +30,19 @@ export default function Home() {
               description="어려운 결과지를 읽기 쉽게 정리하고, 다음에 할 일을 알려 드려요."
             />
             <div className="flex flex-col gap-2 md:flex-row">
-              <ButtonLink as={Link} href="/login">
+              <ButtonLink as={Link} href="/my">
+                내 결과 넣어 보기
+              </ButtonLink>
+              <ButtonLink as={Link} href="/login" variant="secondary">
                 예시 결과 보기
               </ButtonLink>
             </div>
           </div>
         }
         right={
-          <div className="mx-auto w-full max-w-figure">
-            <BodyFigure sex="female" marks={SAMPLE} />
+          <div className="text-center">
+            <ResultFigure sex="female" items={SAMPLE} />
+            <Text variant="caption">가상으로 만든 결과예요</Text>
           </div>
         }
       />

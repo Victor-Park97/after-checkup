@@ -57,6 +57,9 @@ async function Choices({ searchParams }: Pick<PageProps<"/login">, "searchParams
             성별과 연령대로 비슷한 예시를 고르고 저장하지 않아요
           </InfoRow>
         )}
+        <InfoRow as={Link} icon="person" title="내 수치를 넣고 싶다면" href="/my">
+          로그인 없이 이 브라우저에만 저장해요
+        </InfoRow>
         <InfoRow icon="results" title="보여 드리는 결과">
           실제 검진 기록이 아니라 가상으로 만든 결과예요
         </InfoRow>

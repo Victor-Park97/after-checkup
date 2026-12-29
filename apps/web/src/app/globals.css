@@ -1,2 +1,11 @@
 @import "tailwindcss";
 @import "@bodylog/ui/styles.css";
+
+@theme {
+  --animate-late: late 0s 5s backwards;
+  @keyframes late {
+    from {
+      visibility: hidden;
+    }
+  }
+}

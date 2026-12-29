@@ -66,8 +66,11 @@ test("S3-18 다른 탭에서 끝내면 돌아왔을 때 이 탭도 나간다", a
   await openExample(page, "28세 여성");
   await expect(page.getByText("28세 여성 예시")).toBeVisible();
   await context.clearCookies({ name: "session" });
-  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-  await expect(page.getByText("먼저 로그인해 주세요")).toBeVisible();
+  // 화면이 준비되기 전에 보낸 신호는 받지 못하므로 바뀔 때까지 다시 돌아온다.
+  await expect(async () => {
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(page.getByText("먼저 로그인해 주세요")).toBeVisible({ timeout: 1000 });
+  }).toPass();
 });
 
 test("S3-1 P8-7 네이버로 들어오면 성별과 연령대로 고르고 이름은 남기지 않는다", async ({ page, context }) => {
