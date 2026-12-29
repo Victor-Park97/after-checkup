@@ -1,15 +1,14 @@
 import { ButtonLink, CardList, Columns, Grid, InfoRow, PageHeader, Stack } from "@bodylog/ui";
 import Link from "next/link";
-import { BodyFigure, type BodyMark } from "@/components/body-figure";
+import { ResultFigure } from "@/components/results";
 import { Shell } from "@/components/shell";
-import { judge } from "@/judgement/judge";
+import { toItem } from "@/judgement/items";
 
-const stageOf = (test: "ggt" | "glucose", value: number) => judge({ test, value }, { sex: "female", treating: [] }).stage ?? "unknown";
-const [ggt, glucose] = [stageOf("ggt", 42), stageOf("glucose", 131)];
-const SAMPLE: BodyMark[] = [
-  { name: "심장", status: "normal", x: 157, y: 102 },
-  { name: "간", status: ggt, x: 140, y: 128, tests: [{ name: "감마지티피", value: "42 U/L", status: ggt }] },
-  { name: "췌장", status: glucose, x: 154, y: 142, tests: [{ name: "공복혈당", value: "131 mg/dL", status: glucose }] },
+const WOMAN = { sex: "female", treating: [] } as const;
+const SAMPLE = [
+  toItem({ test: "bloodPressure", systolic: 112, diastolic: 72 }, WOMAN),
+  toItem({ test: "ggt", value: 42 }, WOMAN),
+  toItem({ test: "glucose", value: 131 }, WOMAN),
 ];
 
 export default function Home() {
@@ -40,11 +39,7 @@ export default function Home() {
             </div>
           </div>
         }
-        right={
-          <div className="mx-auto w-full max-w-figure">
-            <BodyFigure sex="female" marks={SAMPLE} />
-          </div>
-        }
+        right={<ResultFigure sex="female" items={SAMPLE} />}
       />
       <Stack>
         <Grid columns={3}>
