@@ -20,8 +20,8 @@ const REASON: Record<string, { text: string; tone: "info" | "danger" }> = {
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <Shell tint>
-      <PageHeader title="내 검진 결과를 확인해 보세요" description="내 결과는 로그인한 나만 볼 수 있어요." />
+    <Shell tint virtual>
+      <PageHeader title="예시 결과를 볼까요?" description="로그인하면 성별과 연령대가 비슷한 가상 결과를 바로 보여 드려요." />
       <Suspense fallback={<Skeleton shape="card" count={2} />}>
         <Choices searchParams={searchParams} />
       </Suspense>
@@ -54,7 +54,7 @@ async function Choices({ searchParams }: Pick<PageProps<"/login">, "searchParams
       <CardList>
         {naver && (
           <InfoRow icon="lock" title="네이버에서 쓰는 정보">
-            비슷한 가상 결과를 고르는 데 성별과 연령대만 쓰고 저장하지 않아요
+            성별과 연령대로 비슷한 예시를 고르고 저장하지 않아요
           </InfoRow>
         )}
         <InfoRow icon="results" title="보여 드리는 결과">

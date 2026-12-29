@@ -11,7 +11,7 @@ const SAMPLE: BodyMark[] = [
 
 export default function Home() {
   return (
-    <Shell wide tint>
+    <Shell wide tint virtual>
       <Columns
         ratio="even"
         left={
@@ -29,10 +29,7 @@ export default function Home() {
             />
             <div className="flex flex-col gap-2 md:flex-row">
               <ButtonLink as={Link} href="/login">
-                내 결과 보기
-              </ButtonLink>
-              <ButtonLink as={Link} href="/demo" variant="secondary">
-                예시로 둘러보기
+                예시 결과 보기
               </ButtonLink>
             </div>
           </div>

@@ -27,7 +27,7 @@ const eslintConfig = defineConfig([
   keepAway(folder("app"), ["data/people"], "가상 인물의 기록은 server에서만 읽습니다."),
   keepAway(folder("server"), ["app", "features", "components"], "server는 화면을 모릅니다."),
   keepAway(folder("components"), ["app", "features", "server", "data/people"], "components는 어디에서 온 결과인지 모릅니다."),
-  keepAway(folder("features"), ["app", "features"], "features는 주소와 다른 features를 모릅니다."),
+  keepAway(folder("features"), ["app", "features", "data/people"], "features는 주소, 다른 features, 가상 인물의 기록을 모릅니다."),
   keepAway(folder("features/my"), ["app", "features", "server", "data/people"], "내 결과는 서버와 가상 인물을 쓰지 않습니다."),
   // Override default ignores of eslint-config-next.
   globalIgnores([
