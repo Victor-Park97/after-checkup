@@ -53,7 +53,7 @@ async function PrivateResults({ searchParams }: Pick<PageProps<"/results/private
       )}
       {support && covered.length > 0 && (
         <CardList>
-          <InfoRow icon="cost" title={support.status === "open" ? "첫 진료비 지원" : "첫 진료비 지원 기한이 지났어요"}>
+          <InfoRow as={Link} icon="cost" href="/guide/cost" title={support.status === "open" ? "첫 진료비 지원" : "첫 진료비 지원 기한이 지났어요"}>
             {support.status === "open" ? `${covered.map(({ name }) => name).join(", ")} 진료. ${support.until}까지 병원과 의원에서 1회` : "진료 권장은 그대로예요"}
           </InfoRow>
         </CardList>

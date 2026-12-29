@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, Columns, Disclosure, Notice, PageHeader, Row, Section, SegmentedButtons, Stack, Text, TextLink, ValueList } from "@bodylog/ui";
+import { Button, CardList, Columns, Disclosure, InfoRow, Notice, PageHeader, Row, Section, SegmentedButtons, Stack, Text, TextLink, ValueList } from "@bodylog/ui";
+import Link from "next/link";
 import { useState } from "react";
 import { ResultFigure, ResultRows, StageTally, headline, valueText } from "@/components/results";
 import { SOURCES } from "@/data/criteria";
@@ -68,6 +69,14 @@ export function MyResults({ mine, kept, first, onEdit, onAdd, onClear }: Props) 
                 <ValueList items={normal.map((item) => ({ name: item.name, value: valueText(item) }))} />
               </Disclosure>
             )}
+            <CardList>
+              <InfoRow as={Link} icon="cost" title="첫 진료비 지원" href="/guide/cost">
+                받을 수 있는 질환과 기한을 확인해 보세요
+              </InfoRow>
+              <InfoRow as={Link} icon="hospital" title="병원 찾기" href="/hospitals">
+                네이버 지도에서 찾아 드려요
+              </InfoRow>
+            </CardList>
             <Section title="내 결과 관리">
               <Row>
                 <Button variant="secondary" onClick={() => onEdit(year)}>
