@@ -10,6 +10,8 @@ const loginWith = async (page: Page, answer: string, next = "/results") => {
 const openExample = async (page: Page, name: string, from = "/demo") => {
   await page.goto(from);
   await page.getByRole("button", { name }).click();
+  // 끝나기 전에 다른 주소로 가면 브라우저가 로그인 요청을 취소한다.
+  await expect(page).not.toHaveURL(/\/demo/);
 };
 const session = async (context: BrowserContext) => (await context.cookies()).find(({ name }) => name === "session");
 const putSession = async (context: BrowserContext, value: string) => context.addCookies([{ name: "session", value, url: "http://localhost:3100" }]);
