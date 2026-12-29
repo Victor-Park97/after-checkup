@@ -1,6 +1,6 @@
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { expect, test } from "vitest";
-import { AppShell, Button, ButtonLink, HistoryTable, Pagination, RangeBar, ResultRow, STATUSES, STATUS, SegmentedLinks, SelectField, StatusBadge, TrendChart } from ".";
+import { AppShell, Button, ButtonLink, HistoryTable, RangeBar, ResultRow, STATUSES, STATUS, SegmentedLinks, SelectField, StatusBadge, TextField, TrendChart } from ".";
 
 test("상태마다 이름이 다르고 글자로 보인다", () => {
   const names = STATUSES.map((status) => STATUS[status].label);
@@ -52,9 +52,10 @@ test("고르기 오류를 입력칸과 잇는다", () => {
   expect(field).toContain('id="region-error"');
 });
 
-test("쪽 이동은 처음과 마지막에서 갈 수 없는 버튼을 숨긴다", () => {
-  const at = (page: number, total = 3) => html(<Pagination page={page} total={total} hrefFor={(p) => `?page=${p}`} />);
-  expect(at(1)).not.toContain("이전");
-  expect(at(3)).not.toContain("다음");
-  expect(at(1, 1)).toBe("");
+test("D3-4 입력 칸은 이름, 단위, 오류가 칸과 연결된다", () => {
+  const field = html(<TextField id="glucose" label="공복혈당" unit="mg/dL" error="소수점 없이 적어 주세요" />);
+  expect(field).toContain('for="glucose"');
+  expect(field).toContain('aria-describedby="glucose-unit glucose-error"');
+  expect(field).toContain('aria-invalid="true"');
+  expect(html(<TextField id="x" label="이름" />)).not.toContain("aria-");
 });
