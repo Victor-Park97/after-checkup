@@ -21,7 +21,7 @@ type Look = {
 };
 
 const look = ({ variant = "primary", size = "medium", full }: Look) =>
-  `inline-flex items-center justify-center gap-2 text-center transition active:scale-[0.98] ${VARIANT[variant]} ${SIZE[size]} ${full ? "w-full" : ""}`;
+  `inline-flex items-center justify-center gap-2 text-center transition-transform active:scale-[0.98] ${VARIANT[variant]} ${SIZE[size]} ${full ? "w-full" : ""}`;
 
 export type ButtonProps = Look & { loading?: boolean } & Omit<ComponentPropsWithRef<"button">, "className" | "style" | "children">;
 

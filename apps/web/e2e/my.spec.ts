@@ -193,6 +193,18 @@ test("S12-15 적는 동안 다른 탭에서 적은 연도는 덮어쓰지 않는
   await expect(page.getByRole("group", { name: "연도" }).getByRole("button")).toHaveText([`${YEAR - 1}`, `${YEAR}`]);
 });
 
+test("S12-24 JavaScript가 준비되기 전에는 양식을 보여 주되 잠그고, 저장된 결과가 있으면 양식을 보이지 않는다", async ({ page }) => {
+  await page.route("**/_next/static/**/*.js", (route) => route.abort());
+  await page.goto("/my");
+  await expect(title(page)).toHaveText("내 결과를 적어 주세요");
+  await expect(page.getByLabel("공복혈당")).toBeDisabled();
+  await expect(page.getByRole("button", { name: "결과 보기" })).toBeDisabled();
+  await page.evaluate((key) => localStorage.setItem(key, "{}"), KEY);
+  await page.reload();
+  await expect(page.getByText("불러오는 중")).toBeAttached();
+  await expect(title(page)).toBeHidden();
+});
+
 test("S12-16 JavaScript 파일을 받지 못하면 알린다", async ({ page }) => {
   await page.route("**/_next/static/**/*.js", (route) => route.abort());
   await page.goto("/my");

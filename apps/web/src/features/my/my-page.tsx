@@ -27,17 +27,21 @@ export function MyPage() {
     setWriting(null);
   };
 
-  if (view === "form")
+  if (loading || view === "form")
     return (
       <Page screen={screen}>
-        <ExamForm
-          mine={saved.status === "ok" ? saved.mine : null}
-          editing={writing?.editing}
-          // 적기 시작하면 다른 탭에서 저장해도 이 화면을 유지한다(S12-15).
-          onStart={() => !writing && setWriting({})}
-          onSave={save}
-          onCancel={() => setWriting(null)}
-        />
+        {loading && <Loading />}
+        <div className={loading ? "flex flex-col gap-8 in-data-saved:hidden" : "contents"}>
+          <ExamForm
+            ready={!loading}
+            mine={saved.status === "ok" ? saved.mine : null}
+            editing={writing?.editing}
+            // 적기 시작하면 다른 탭에서 저장해도 이 화면을 유지한다(S12-15).
+            onStart={() => !writing && setWriting({})}
+            onSave={save}
+            onCancel={() => setWriting(null)}
+          />
+        </div>
       </Page>
     );
   if (saved.status === "ok")
@@ -57,20 +61,27 @@ export function MyPage() {
         />
       </Page>
     );
-  if (saved.status === "broken")
-    return (
-      <Page screen={screen}>
-        <StateMessage level={1} title="저장된 결과를 읽을 수 없어요" description="다른 버전에서 저장했거나 내용이 바뀌었어요." action={<Button onClick={clearMine}>지우고 다시 적기</Button>} />
-      </Page>
-    );
   return (
     <Page screen={screen}>
-      <Skeleton shape="card" count={3} />
-      {/* JavaScript를 받지 못하면 이 화면에 머문다. 곧 열릴 때는 보이지 않게 늦게 나타난다(S12-16). */}
-      <div className="animate-late">
-        <Notice>화면이 계속 열리지 않으면 새로고침해 주세요. 이 화면은 JavaScript가 필요해요</Notice>
-      </div>
+      <StateMessage level={1} title="저장된 결과를 읽을 수 없어요" description="다른 버전에서 저장했거나 내용이 바뀌었어요." action={<Button onClick={clearMine}>지우고 다시 적기</Button>} />
     </Page>
+  );
+}
+
+/** 저장된 결과가 있으면 양식 대신 자리 표시를 보여 준다. 있는지는 `app/my/page.tsx`가 화면을 그리기 전에 표시한다. */
+function Loading() {
+  return (
+    <>
+      <div className="hidden in-data-saved:block">
+        <Skeleton shape="card" count={3} />
+      </div>
+      {/* JavaScript를 받지 못하면 이 상태에 머문다. 곧 열릴 때는 보이지 않게 늦게 나타난다(S12-16). */}
+      <div className="fixed inset-x-0 top-header z-10 mx-auto max-w-read animate-late px-5 md:px-8">
+        <div className="rounded-control shadow-float">
+          <Notice>화면이 계속 열리지 않으면 새로고침해 주세요. 이 화면은 JavaScript가 필요해요</Notice>
+        </div>
+      </div>
+    </>
   );
 }
 
