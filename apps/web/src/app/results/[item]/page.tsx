@@ -82,7 +82,7 @@ async function Detail({ params, searchParams }: Props) {
               {range && <RangeBar bands={range.bands.map(toBand)} current={range.current} value={range.value} />}
             </Card>
             <Section title="무슨 뜻인가요?">
-              <Text>{meaningOf(item.stage)}</Text>
+              <Text>{meaningOf(item)}</Text>
             </Section>
             {todo && (
               <Section title="다음에 할 일">

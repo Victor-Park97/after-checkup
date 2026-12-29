@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { byUrgency, pointsUntil, previous, toItem, type ExamItems } from "./items";
+import { byUrgency, meaningOf, pointsUntil, previous, toItem, type ExamItems } from "./items";
 
 const healthy = { sex: "male", treating: [] } as const;
 const glucose = (value: number) => toItem({ test: "glucose", value }, healthy);
@@ -27,4 +27,9 @@ test("P4-1 급한 단계가 먼저이고, 같은 단계면 나빠진 것이 먼�
   const now = [ldl, glucose(110), pressure(131, 84), toItem({ test: "triglyceride", value: 250 }, healthy)];
   const exams = [{ year: 2024, items: before }, { year: 2026, items: now }];
   expect(byUrgency(exams, 2026, now).map((item) => item.test)).toEqual(["triglyceride", "bloodPressure", "glucose", "ldl"]);
+});
+
+test("P4-4 암이 의심되는 소견의 뜻에는 암으로 확인된 것이 아니라고 쓴다", () => {
+  for (const test of ["stomach", "stoolBlood", "colonoscopy", "liver", "breast", "cervix", "lungCt"] as const) expect(meaningOf({ test, stage: "suspected" }), test).toContain("암으로 확인된 것은 아니에요");
+  expect(meaningOf({ test: "glucose", stage: "suspected" })).not.toContain("암");
 });

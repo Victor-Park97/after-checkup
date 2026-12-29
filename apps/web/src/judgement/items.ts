@@ -83,7 +83,11 @@ const MEANING: Record<Stage, string> = {
   treating: "이미 치료받고 있는 항목이에요.",
   normal: "기준에서 정한 정상 범위예요.",
 };
-export const meaningOf = (stage: Stage | null) => (stage ? MEANING[stage] : "고시에 판정 기준이 없어 값만 보여 드려요.");
+export function meaningOf({ test, stage }: Pick<Item, "test" | "stage">) {
+  if (!stage) return "고시에 판정 기준이 없어 값만 보여 드려요.";
+  if (stage === "suspected" && CANCER.includes(test)) return "고시에서 확인 검사가 필요하다고 보는 소견이에요. 암으로 확인된 것은 아니에요.";
+  return MEANING[stage];
+}
 
 /** 요약과 주소에 검사 이름을 쓰지 않고 따로 모아 보여 준다(P5-1). */
 export const PRIVATE: readonly Item["test"][] = ["depression", "psychosis", "cognition", "hepatitisB", "hepatitisC"];
