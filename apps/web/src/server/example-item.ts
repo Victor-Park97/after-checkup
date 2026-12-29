@@ -8,6 +8,7 @@ import { examsOf } from "./example-results";
 const OTHERS: Item["test"][] = ["bloodPressure", "vision", "hearing", "lungFunction"];
 const isTest = (name: string): name is Item["test"] => Object.hasOwn(NUMBER_TESTS, name) || Object.hasOwn(FINDING_TESTS, name) || OTHERS.some((it) => it === name);
 const isNumberTest = (test: Item["test"]): test is NumberTestId => Object.hasOwn(NUMBER_TESTS, test);
+/** 일반검진은 2년마다 받는다. 그사이 빠진 해를 기록 없음으로 채운다. */
 const EVERY = 2;
 
 export function exampleItem(person: Person, name: string, asked: string | undefined) {
@@ -22,15 +23,15 @@ export function exampleItem(person: Person, name: string, asked: string | undefi
   const item = records.find((record) => record.year === year)?.item;
   if (!item) return { kind: "skipped" as const, year, years: records.map((record) => record.year) };
 
-  const years: number[] = [];
-  for (let at = records[0].year; at <= records[records.length - 1].year; at += EVERY) years.push(at);
+  const years = new Set(records.map((record) => record.year));
+  for (let at = records[0].year; at < records[records.length - 1].year; at += EVERY) years.add(at);
   return {
     kind: "ok" as const,
     year,
     latest: year === lastYear,
     item,
     range: rangeOf(item, person),
-    history: years.map((at) => ({ year: at, item: records.find((record) => record.year === at)?.item ?? null })),
+    history: [...years].sort((a, b) => a - b).map((at) => ({ year: at, item: records.find((record) => record.year === at)?.item ?? null })),
   };
 }
 

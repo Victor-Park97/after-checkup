@@ -18,6 +18,11 @@ test("S5-5 건너뛴 연도는 기록 없음으로 남긴다", () => {
   const found = see("man56", "glucose");
   expect(found.kind === "ok" && found.history.map(({ year, item }) => [year, !!item])).toEqual([[2020, true], [2022, false], [2024, true], [2026, true]]);
 });
+test("S5-5 2년 간격을 벗어나 받은 해도 빠뜨리지 않는다", () => {
+  const person = PEOPLE.find(({ id }) => id === "man56")!;
+  const found = exampleItem({ ...person, exams: person.exams.map((exam) => (exam.year === 2024 ? { ...exam, year: 2025 } : exam)) }, "glucose", undefined);
+  expect(found.kind === "ok" && found.history.map(({ year, item }) => [year, !!item])).toEqual([[2020, true], [2022, false], [2024, false], [2025, true], [2026, true]]);
+});
 
 describe("구간 막대", () => {
   const rangeOf = (id: string, name: string) => {
