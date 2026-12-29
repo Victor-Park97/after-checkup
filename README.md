@@ -28,6 +28,7 @@ npm run dev
 | `npm run lint` | 코드 규칙 검사 |
 | `npm run typecheck` | 타입 검사 |
 | `npm test` | 테스트 |
+| `npm run test:e2e` | 빌드한 앱을 Chromium과 WebKit에서 확인. 처음 한 번은 `npx playwright install chromium webkit` 필요 |
 | `npm run check` | 위 검사와 빌드를 한 번에 |
 | `npm run build` | 운영 빌드 |
 
