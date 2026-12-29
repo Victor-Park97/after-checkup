@@ -31,7 +31,10 @@ export default function Home() {
               description="어려운 결과지를 읽기 쉽게 정리하고, 다음에 할 일을 알려 드려요."
             />
             <div className="flex flex-col gap-2 md:flex-row">
-              <ButtonLink as={Link} href="/login">
+              <ButtonLink as={Link} href="/my">
+                내 결과 넣어 보기
+              </ButtonLink>
+              <ButtonLink as={Link} href="/login" variant="secondary">
                 예시 결과 보기
               </ButtonLink>
             </div>
