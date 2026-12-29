@@ -90,3 +90,26 @@ test("S5-8 S5-12 혈압은 위와 아래를 나눠 그리고 같은 값을 표�
   await expect(page.getByRole("table")).toContainText("134/82 mmHg");
   await expectGoodLook(page);
 });
+
+test("S5-4 S5-10 기록이 한 번이면 그래프를, 기준이 없으면 막대를 그리지 않는다", async ({ page }) => {
+  await open(page, "40세 남성");
+  await page.goto("/results/glucose");
+  await expect(title(page)).toHaveText("공복혈당");
+  await expect(page.getByText("연도별 변화")).toHaveCount(0);
+  await page.goto("/results/vision");
+  await expect(page.getByText("고시에 판정 기준이 없어 값만 보여 드려요.")).toBeVisible();
+  await expect(page.locator("main:visible").getByText(/^(정상|경계|질환 의심)$/)).toHaveCount(0);
+  await expectGoodLook(page);
+});
+
+test("S5-11 S5-13 뜻, 할 일, 변화, 기준 순서이고 소견은 그래프 없이 최신순으로 보여 준다", async ({ page }) => {
+  await open(page, "56세 남성");
+  await page.goto("/results/stomach");
+  await expect(title(page)).toBeVisible();
+  const text = await page.locator("main:visible").innerText();
+  const order = ["무슨 뜻인가요?", "다음에 할 일", "연도별 변화", "판정 기준과 출처"].map((name) => text.indexOf(name));
+  expect(order).not.toContain(-1);
+  expect(order).toEqual(order.toSorted((a, b) => a - b));
+  await expect(page.locator("figure")).toHaveCount(0);
+  await expect(page.getByRole("rowheader")).toHaveText([/2026/, /2024/, /2022/, /2020/]);
+});
