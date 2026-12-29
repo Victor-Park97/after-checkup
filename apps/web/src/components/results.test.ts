@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import type { Disease, Stage } from "@/data/criteria";
 import { toItem, type Item } from "@/judgement/items";
+import { placeLabels } from "./body-figure";
 import { changeText, headline, toMarks } from "./results";
 
 const of = (...stages: (Stage | null)[]) => stages.map((stage) => ({ stage }) as Item);
@@ -15,6 +16,23 @@ test.each([
   ["판정 없음", of(null), null],
 ])("%s 한 줄 요약", (_, items, text) => {
   expect(headline(items)).toBe(text);
+});
+
+test.each([
+  ["민감한 검사에 질환 의심이 있으면 다른 항목보다 먼저", of("borderline"), of("suspected"), "따로 확인할 결과가 있어요"],
+  ["민감한 검사에만 확인할 것이 있음", of("normal", "treating"), of("borderline"), "따로 확인할 결과가 있어요"],
+  ["다른 항목에 확인할 것이 있고 민감한 검사는 경계", of("borderline"), of("borderline"), "관리하면 좋은 항목이 1개 있어요"],
+  ["민감한 검사가 정상", of("normal"), of("normal"), "검사한 항목은 모두 정상 범위예요"],
+])("S4-4 %s", (_, items, apart, text) => {
+  expect(headline(items, apart)).toBe(text);
+});
+
+test("모든 부위에 확인할 것이 있어도 이름표가 그림 안에 있다", () => {
+  const tests = ["bloodPressure", "glucose", "ast", "egfr", "chestXray", "stomach", "stoolBlood", "oral", "hearing"] as const;
+  const marks = toMarks(tests.map((test) => ({ test, name: test, value: "1", stage: "suspected", label: null, sources: [] })));
+  expect(marks).toHaveLength(tests.length);
+  // 그림 아래 끝은 296이고 이름 밑에 상태가 14만큼 더 내려간다.
+  for (const { y } of placeLabels(marks)) expect(y + 14).toBeLessThan(296);
 });
 
 const item = (test: "ast" | "alt" | "ggt" | "glucose", value: number, treating: Disease[] = []) => toItem({ test, value }, { sex: "male", treating });
