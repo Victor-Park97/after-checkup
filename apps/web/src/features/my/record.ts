@@ -1,6 +1,9 @@
 import { NUMBER_TESTS, type Disease, type NumberTestId, type Sex } from "@/data/criteria";
 import { toItem, type ExamItems, type Item } from "@/judgement/items";
 
+/** 내 결과를 두는 저장 공간의 이름. */
+export const KEY = "bodylog.my";
+
 export const BODY_FIELDS = ["bmi", "waist", "systolic", "diastolic"] as const;
 export const BLOOD_FIELDS = ["hemoglobin", "glucose", "totalCholesterol", "hdl", "triglyceride", "ldl", "ast", "alt", "ggt", "creatinine", "egfr"] as const;
 const FIELDS = [...BODY_FIELDS, ...BLOOD_FIELDS];

@@ -1,7 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { parseMine, type Mine } from "./record";
-
-const KEY = "bodylog.my";
+import { KEY, parseMine, type Mine } from "./record";
 
 export type Saved =
   /** 서버에서 그리는 중이라 아직 읽지 못했다. */

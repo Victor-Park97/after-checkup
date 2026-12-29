@@ -9,7 +9,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko">
+    // 내 결과 화면이 그리기 전에 data-saved를 붙일 수 있다.
+    <html lang="ko" suppressHydrationWarning>
       <body>
         {children}
         <OfflineNotice />

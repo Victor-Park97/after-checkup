@@ -10,6 +10,8 @@ type Props = {
   mine: Mine | null;
   /** 고칠 연도. 없으면 새로 적는다. */
   editing?: number;
+  /** 서버에서 미리 그린 양식이면 거짓이다. JavaScript 없이 제출되면 적은 수치가 주소에 실려 서버로 가므로 칸을 잠근다(P8-9). */
+  ready: boolean;
   onStart: () => void;
   onSave: (sex: Mine["sex"], exam: Exam) => void;
   onCancel: () => void;
@@ -17,7 +19,7 @@ type Props = {
 
 const YEARS_BACK = 10;
 
-export function ExamForm({ mine: current, editing, onStart, onSave, onCancel }: Props) {
+export function ExamForm({ mine: current, editing, ready, onStart, onSave, onCancel }: Props) {
   const [mine] = useState(current);
   const [year, setYear] = useState(`${editing ?? ""}`);
   const [errors, setErrors] = useState<Errors>({});
@@ -54,62 +56,64 @@ export function ExamForm({ mine: current, editing, onStart, onSave, onCancel }: 
         </InfoRow>
       </CardList>
       <form ref={form} onInput={onStart} onSubmit={submit} noValidate>
-        <Stack gap="section">
-          <Stack>
-            <Card>
-              <Grid>
-                <SelectField
-                  name="sex"
-                  label="성별 (기준이 달라요)"
-                  defaultValue={mine?.sex}
-                  options={[
-                    { value: "female", label: "여성" },
-                    { value: "male", label: "남성" },
-                  ]}
-                  error={errors.sex}
-                />
-                <SelectField name="year" label="검진 연도" value={year} onChange={(event) => setYear(event.target.value)} options={yearOptions(recorded, editing)} error={errors.year} />
-              </Grid>
-            </Card>
-            {!editing && loaded && <Notice live>이미 적은 연도라 그 내용을 불러왔어요</Notice>}
-          </Stack>
-          <Stack gap="section" key={loaded?.year ?? "new"}>
-            <Fields legend="약을 먹고 있는 병">
-              <Row>
-                {TREATING.map(({ value, label }) => (
-                  <Checkbox key={value} name="treating" value={value} label={label} defaultChecked={loaded?.treating.includes(value)} />
-                ))}
-              </Row>
-            </Fields>
-            <Fields legend="몸과 혈압">
-              <Text variant="caption">키와 몸무게를 적으면 체질량지수를 계산해요. 키와 몸무게는 저장하지 않아요.</Text>
-              <Grid>
-                <HeightAndWeight />
-                {BODY_FIELDS.map(field)}
-              </Grid>
-            </Fields>
-            <Fields legend="혈액검사">
-              <Grid>{BLOOD_FIELDS.map(field)}</Grid>
-            </Fields>
-          </Stack>
-          {errors.form && (
-            <div tabIndex={-1} data-form-error="">
-              <Notice tone="danger" live>
-                {errors.form}
-              </Notice>
-            </div>
-          )}
-          <Stack>
-            <Button type="submit" full>
-              결과 보기
-            </Button>
-            {mine && (
-              <Button full variant="quiet" onClick={onCancel}>
-                취소
-              </Button>
+        <fieldset disabled={!ready}>
+          <Stack gap="section">
+            <Stack>
+              <Card>
+                <Grid>
+                  <SelectField
+                    name="sex"
+                    label="성별 (기준이 달라요)"
+                    defaultValue={mine?.sex}
+                    options={[
+                      { value: "female", label: "여성" },
+                      { value: "male", label: "남성" },
+                    ]}
+                    error={errors.sex}
+                  />
+                  <SelectField name="year" label="검진 연도" value={year} onChange={(event) => setYear(event.target.value)} options={ready ? yearOptions(recorded, editing) : []} error={errors.year} />
+                </Grid>
+              </Card>
+              {!editing && loaded && <Notice live>이미 적은 연도라 그 내용을 불러왔어요</Notice>}
+            </Stack>
+            <Stack gap="section" key={loaded?.year ?? "new"}>
+              <Fields legend="약을 먹고 있는 병">
+                <Row>
+                  {TREATING.map(({ value, label }) => (
+                    <Checkbox key={value} name="treating" value={value} label={label} defaultChecked={loaded?.treating.includes(value)} />
+                  ))}
+                </Row>
+              </Fields>
+              <Fields legend="몸과 혈압">
+                <Text variant="caption">키와 몸무게를 적으면 체질량지수를 계산해요. 키와 몸무게는 저장하지 않아요.</Text>
+                <Grid>
+                  <HeightAndWeight />
+                  {BODY_FIELDS.map(field)}
+                </Grid>
+              </Fields>
+              <Fields legend="혈액검사">
+                <Grid>{BLOOD_FIELDS.map(field)}</Grid>
+              </Fields>
+            </Stack>
+            {errors.form && (
+              <div tabIndex={-1} data-form-error="">
+                <Notice tone="danger" live>
+                  {errors.form}
+                </Notice>
+              </div>
             )}
+            <Stack>
+              <Button type="submit" full>
+                결과 보기
+              </Button>
+              {mine && (
+                <Button full variant="quiet" onClick={onCancel}>
+                  취소
+                </Button>
+              )}
+            </Stack>
           </Stack>
-        </Stack>
+        </fieldset>
       </form>
     </>
   );
@@ -152,7 +156,7 @@ function isSavedYear(year: number) {
   return now.status === "ok" && now.mine.exams.some((exam) => exam.year === year);
 }
 
-/** 고칠 때는 이미 적은 다른 연도를 뺀다. 고르면 그 연도의 기록이 지워지기 때문이다. */
+/** 미리 만든 화면에는 넣지 않는다. 해가 바뀌면 옛 연도가 남기 때문이다. 고칠 때는 이미 적은 다른 연도를 뺀다. 고르면 그 연도의 기록이 지워지기 때문이다. */
 function yearOptions(recorded: number[], editing?: number) {
   const now = koreanYear(new Date());
   const recent = Array.from({ length: YEARS_BACK + 1 }, (_, i) => now - i);
