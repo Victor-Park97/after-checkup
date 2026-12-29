@@ -500,6 +500,16 @@ export const FINDING_TESTS = {
 } satisfies Record<string, FindingCriteria>;
 export type FindingTestId = keyof typeof FINDING_TESTS;
 
+export type TestResult =
+  | { test: NumberTestId; value: number }
+  | { test: FindingTestId; finding: string }
+  | { test: "bloodPressure"; systolic: number; diastolic: number }
+  | { test: "hearing"; method: "tone" | "whisper"; left: number; right: number }
+  | { test: "lungFunction"; ratio: number; fev1: number; fvc: number }
+  | { test: "depression"; total: number; item9: number }
+  | { test: "psychosis"; frequency: number; distress: number }
+  | { test: "vision"; left: number; right: number };
+
 export const SYSTOLIC: Band[] = [
   { stage: "normal", below: 120 },
   { stage: "borderline", min: 120, max: 139 },
