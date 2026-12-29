@@ -105,12 +105,25 @@ jobs:
       PR: ${{ github.event.pull_request.number }}
       HEAD: ${{ github.event.pull_request.head.sha }}
     steps:
-      # 검증 절차를 바꾼 PR은 바뀐 절차로 스스로를 통과시킬 수 있어 사람이 합친다.
+      # 검증 방법을 바꾼 PR은 바뀐 방법으로 스스로를 통과시킬 수 있어 사람이 합친다.
+      # 막을 곳을 적으면 빠뜨리기 쉬우므로 자동으로 합쳐도 되는 곳만 적는다.
       - id: guard
+        env:
+          BASE: ${{ github.event.pull_request.base.ref }}
+          ALLOWED: ^(apps/web/(src|public)/|packages/ui/src/|packages/ui/CHANGELOG\.md$|docs/|README\.md$|package-lock\.json$|([^ ]+/)?package\.json$|([^ ]+/)?\.env\.example$)
         run: |
           files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
-          if grep -qE '^(\.github|\.claude|scripts)/' <<< "$files"; then
-            echo "::notice::검증 절차를 바꾼 PR이라 자동으로 합치지 않습니다. 직접 확인하고 합쳐 주세요."
+          manual=$(grep -vE "$ALLOWED" <<< "$files" || true)
+          manual+=$(grep -xF docs/working-rules.md <<< "$files" || true)
+          # package.json은 라이브러리만 바뀌었을 때 허용한다.
+          for file in $(grep -E '(^|/)package\.json$' <<< "$files" || true); do
+            read_rest() { gh api "repos/$GH_REPO/contents/$file?ref=$1" -H "Accept: application/vnd.github.raw" 2>/dev/null | jq -S 'del(.dependencies, .devDependencies)'; }
+            before=$(read_rest "$BASE" || true)
+            after=$(read_rest "$HEAD" || true)
+            if [ -z "$before" ] || [ "$before" != "$after" ]; then manual+=" $file"; fi
+          done
+          if [ -z "$files" ] || [ -n "$manual" ]; then
+            echo "::notice::검증 방법에 영향을 주는 파일이 있어 자동으로 합치지 않습니다. 직접 확인하고 합쳐 주세요: ${manual//$'\n'/ }"
           else
             echo "auto=true" >> "$GITHUB_OUTPUT"
           fi
