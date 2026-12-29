@@ -1,16 +1,16 @@
 import type { NextRequest } from "next/server";
 import { fetchProfile, pickPerson } from "@/server/naver";
 import { withNext } from "@/server/next-path";
-import { goTo, readSession, startSession } from "@/server/session";
+import { goTo, readSession, startSession, withSecret } from "@/server/session";
 import { STATE_COOKIE, openState } from "@/server/token";
 
-export async function GET(request: NextRequest) {
+export const GET = withSecret(async (request) => {
   const query = request.nextUrl.searchParams;
   const saved = await openState(request.cookies.get(STATE_COOKIE)?.value);
   const response = await respond(request, query, saved);
   response.cookies.delete({ name: STATE_COOKIE, path: "/login/naver" });
   return response;
-}
+});
 
 async function respond(request: NextRequest, query: URLSearchParams, saved: Awaited<ReturnType<typeof openState>>) {
   const next = saved?.next ?? null;

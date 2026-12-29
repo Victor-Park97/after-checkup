@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { NextResponse, connection, type NextRequest } from "next/server";
 import { PEOPLE, type Person } from "@/data/people";
 import { withNext } from "./next-path";
-import { SESSION_COOKIE, openSession, sealSession, type Session } from "./token";
+import { MissingSecretError, SESSION_COOKIE, openSession, sealSession, type Session } from "./token";
 
 const DAY = 24 * 60 * 60;
 
@@ -44,3 +44,13 @@ export async function startSession(request: NextRequest, via: Session["via"], pe
 
 /** 다른 사이트의 양식이 대신 로그인시키거나 로그아웃시키지 못하게 한다. */
 export const isSameOrigin = (request: NextRequest) => request.headers.get("origin") === request.nextUrl.origin;
+
+/** 비밀값이 없으면 다시 로그인해도 해결되지 않으므로 오류를 안내하는 화면으로 보낸다(S3-8). */
+export const withSecret = (handle: (request: NextRequest) => Promise<NextResponse>) => async (request: NextRequest) => {
+  try {
+    return await handle(request);
+  } catch (error) {
+    if (error instanceof MissingSecretError) return goTo(request, "/results");
+    throw error;
+  }
+};

@@ -54,7 +54,7 @@ export async function fetchProfile(code: string, state: string): Promise<Profile
 const SEX: Record<string, string> = { F: "female", M: "male" };
 const FALLBACK = "man40";
 
-/** 성별이 같은 가상 인물 가운데 나이가 가장 가까운 사람을 고른다. 모르면 정해 둔 한 사람을 쓴다(P8-8). */
+/** 인물의 이름표가 2026년 검진 때의 나이라서 해가 바뀌어도 그 나이와 비교한다. 성별이 같은 가상 인물 가운데 나이가 가장 가까운 사람을 고른다. 모르면 정해 둔 한 사람을 쓴다(P8-8). */
 export function pickPerson({ gender, age }: Profile, examYear = 2026): string {
   const sex = SEX[gender ?? ""];
   const from = Number.parseInt(age ?? "", 10);
