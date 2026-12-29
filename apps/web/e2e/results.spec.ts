@@ -10,10 +10,14 @@ const title = (page: Page) => page.getByRole("heading", { level: 1 });
 const SENSITIVE = /우울|PHQ|조기정신|CAPE|인지기능|간염/;
 
 for (const person of ["28세 여성", "40세 남성", "56세 남성", "66세 여성"]) {
-  test(`S1-1 S2-10 S4-18 ${person}의 요약, 주소, 탭 제목에 민감한 검사 이름이 없다`, async ({ page }) => {
+  test(`S1-1 S4-18 ${person}의 요약에 민감한 검사 이름이 없다`, async ({ page }) => {
     await open(page, person);
     expect(await page.content()).not.toMatch(SENSITIVE);
     await expectGoodLook(page);
+  });
+
+  test(`S1-1 S2-10 ${person}의 따로 보는 결과는 주소와 탭 제목에 검사 이름이 없다`, async ({ page }) => {
+    await open(page, person);
     await page.getByRole("link", { name: /따로 (확인할|모아 둔) 결과가 있어요/ }).click();
     await expect(title(page)).toHaveText("따로 보는 결과");
     await expect(page.locator("main:visible")).toContainText(SENSITIVE);
