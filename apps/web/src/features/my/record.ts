@@ -34,7 +34,7 @@ export function bmiOf(height: string, weight: string) {
   return bmi >= 10 && bmi <= 100 ? bmi : null;
 }
 
-function numberError(field: Field, value: number) {
+export function numberError(field: Field, value: number) {
   if (!Number.isFinite(value) || value <= 0) return "숫자로 적어 주세요";
   const { digits } = fieldOf(field);
   if (digits === undefined || Number(value.toFixed(digits)) === value) return undefined;

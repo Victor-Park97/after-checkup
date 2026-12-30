@@ -3,13 +3,15 @@ import { useId, type ComponentPropsWithRef } from "react";
 export type TextFieldProps = {
   label: string;
   unit?: string;
+  /** 칸 아래의 설명. 오류가 있으면 오류와 함께 보인다. */
+  hint?: string;
   error?: string;
 } & Omit<ComponentPropsWithRef<"input">, "className" | "style" | "children">;
 
-export function TextField({ label, unit, error, id, ...rest }: TextFieldProps) {
+export function TextField({ label, unit, hint, error, id, ...rest }: TextFieldProps) {
   const made = useId();
   const field = id ?? made;
-  const described = [unit && `${field}-unit`, error && `${field}-error`].filter(Boolean).join(" ");
+  const described = [unit && `${field}-unit`, hint && `${field}-hint`, error && `${field}-error`].filter(Boolean).join(" ");
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={field} className="text-caption font-medium text-text-sub">
@@ -29,6 +31,11 @@ export function TextField({ label, unit, error, id, ...rest }: TextFieldProps) {
           </span>
         )}
       </div>
+      {hint && (
+        <p id={`${field}-hint`} className="text-caption text-text-sub">
+          {hint}
+        </p>
+      )}
       {error && (
         <p id={`${field}-error`} className="text-caption text-danger">
           {error}
