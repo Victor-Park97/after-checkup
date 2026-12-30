@@ -2,7 +2,9 @@
 
 import { Button, Card, CardList, Checkbox, Grid, InfoRow, Notice, PageHeader, Row, SelectField, Stack, Text, TextField } from "@bodylog/ui";
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from "react";
+import { ImportReport } from "./import-report";
 import { BLOOD_FIELDS, BODY_FIELDS, TREATING, bmiOf, fieldOf, koreanYear, readForm, type Errors, type Exam, type Field, type Mine } from "./record";
+import type { Report } from "./report";
 import { readMine } from "./store";
 
 type Props = {
@@ -23,6 +25,7 @@ export function ExamForm({ mine: current, editing, ready, onStart, onSave, onCan
   const [mine] = useState(current);
   const [year, setYear] = useState(`${editing ?? ""}`);
   const [errors, setErrors] = useState<Errors>({});
+  const [report, setReport] = useState<Report>();
   const form = useRef<HTMLFormElement>(null);
   const recorded = mine?.exams.map((exam) => exam.year) ?? [];
   const loaded = mine?.exams.find((exam) => exam.year === (editing ?? Number(year)));
@@ -30,6 +33,20 @@ export function ExamForm({ mine: current, editing, ready, onStart, onSave, onCan
   useEffect(() => {
     form.current?.querySelector<HTMLElement>("[aria-invalid=true], [data-form-error]")?.focus();
   }, [errors]);
+
+  // 이미 적은 연도를 고르면 칸이 새로 그려지므로 그때도 빈 칸을 다시 채운다(S12-26).
+  useEffect(() => {
+    for (const [name, value] of Object.entries({ sex: report?.sex, ...report?.values })) {
+      const box = form.current?.elements.namedItem(name);
+      if (value !== undefined && (box instanceof HTMLInputElement || box instanceof HTMLSelectElement) && !box.value) box.value = `${value}`;
+    }
+  }, [report, loaded?.year]);
+
+  const years = ready ? yearOptions(recorded, editing) : [];
+  const fill = (read: Report) => {
+    setReport(read);
+    if (!year && years.some(({ value }) => value === `${read.year}`)) setYear(`${read.year}`);
+  };
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -41,7 +58,19 @@ export function ExamForm({ mine: current, editing, ready, onStart, onSave, onCan
 
   const field = (name: Field) => {
     const { label, unit, digits } = fieldOf(name);
-    return <TextField key={name} name={name} label={label} unit={unit} inputMode={digits === 0 ? "numeric" : "decimal"} autoComplete="off" defaultValue={loaded?.values[name]} error={errors[name]} />;
+    return (
+      <TextField
+        key={name}
+        name={name}
+        label={label}
+        unit={unit}
+        inputMode={digits === 0 ? "numeric" : "decimal"}
+        autoComplete="off"
+        defaultValue={loaded?.values[name]}
+        hint={report && (report.values[name] === undefined ? "PDF에서 찾지 못했어요. 결과지에 있으면 적어 주세요" : `PDF에서 읽은 값 ${report.values[name]}`)}
+        error={errors[name]}
+      />
+    );
   };
 
   return (
@@ -55,6 +84,7 @@ export function ExamForm({ mine: current, editing, ready, onStart, onSave, onCan
           서버로 보내지 않아 운영자도 볼 수 없어요. 같은 브라우저를 쓰는 사람은 볼 수 있고, 기기를 바꾸거나 브라우저가 지우면 사라져요.
         </InfoRow>
       </CardList>
+      <ImportReport ready={ready} year={Number(year)} onStart={onStart} onRead={fill} />
       <form ref={form} onInput={onStart} onSubmit={submit} noValidate>
         <fieldset disabled={!ready}>
           <Stack gap="section">
@@ -71,7 +101,7 @@ export function ExamForm({ mine: current, editing, ready, onStart, onSave, onCan
                     ]}
                     error={errors.sex}
                   />
-                  <SelectField name="year" label="검진 연도" value={year} onChange={(event) => setYear(event.target.value)} options={ready ? yearOptions(recorded, editing) : []} error={errors.year} />
+                  <SelectField name="year" label="검진 연도" value={year} onChange={(event) => setYear(event.target.value)} options={years} error={errors.year} />
                 </Grid>
               </Card>
               {!editing && loaded && <Notice live>이미 적은 연도라 그 내용을 불러왔어요</Notice>}

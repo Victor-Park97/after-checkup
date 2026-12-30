@@ -85,7 +85,7 @@
 | `Skeleton` | 불러오는 자리 | 줄, 카드 |
 | `Disclosure` | 접고 펼치기 | 접힘, 펼침 |
 | `SegmentedLinks`, `SegmentedButtons` | 주소가 바뀌는 선택(예시 결과의 연도), 주소가 그대로인 선택(내 결과의 연도) | 두 개, 네 개 |
-| `TextField` | 수치 한 칸. 단위를 칸 안에 표시 | 비어 있음, 긴 단위, 오류 |
+| `TextField` | 수치 한 칸. 단위를 칸 안에 표시 | 비어 있음, 긴 단위, 설명, 오류 |
 | `SelectField` | 목록에서 고르기 | 고르기 전, 오류 |
 | `Checkbox` | 여러 개 고르기 | 끔, 켬 |
 | `Stack`, `Row`, `Grid`, `Columns`, `Section` | 간격과 배치 | 휴대폰, 맥북 |
